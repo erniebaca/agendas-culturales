@@ -1,4 +1,0 @@
-[build]
-  # Sitio estatico: se publica esta misma carpeta, sin comando de build
-  publish = "."
-  command = ""
