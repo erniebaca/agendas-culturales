@@ -80,7 +80,7 @@ footer{margin-top:28px;font-size:13px;color:var(--mut)}
 <div class="chips" id="chips" role="group" aria-label="Filtrar por tipo"></div>
 <main id="list"></main>
 
-<footer>
+<footer id="foot">
   Eventos recopilados el 3 de diciembre de 2026 de prensa y agendas de Madrid (Madrid24horas, Café Central, Filmoteca Española, Cineteca Madrid, Círculo de Bellas Artes, Auditorio Nacional, Fundación Juan March, Teatro Monumental, museos y teatros; fiestas y eventos de la ciudad y la provincia del Ayuntamiento de Madrid y la Comunidad de Madrid). La lista avanza sola: cada día desaparecen los eventos pasados y se muestran los 10 días siguientes, en hora de Madrid. Confirma horario y precio antes de comprar.
 </footer>
 </div>
@@ -92,8 +92,11 @@ const MAP=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURICompone
 const CC='https://cafecentralmadrid.com/programacion/', FE='https://entradasfilmoteca.sacatuentrada.es/';
 const CATS={pop:'Conciertos',jazz:'Jazz',clas:'Clásica, ópera y zarzuela',cine:'Cine de autor',museo:'Museos',esc:'Teatro y familia',expo:'Ferias y planes',fiesta:'Fiestas y eventos de la ciudad'};
 const NAV='https://www.navidadmadrid.com/programa', CAM='https://www.visitmadrid.es/navidad-madrid-2026-belenes-vivientes-planes-navidenos-comunidad';
+// Los eventos se leen de data/madrid.json en GitHub (lo actualiza la tarea semanal).
+// La lista EV de abajo es solo un respaldo por si GitHub no responde.
+const DATA='https://raw.githubusercontent.com/erniebaca/agendas-culturales/main/data/madrid.json';
 // s: sesiones [fecha, hora] · r: rango {a,z,dias(0=dom),h}
-const EV=[
+let EV=[
 {t:'CNDM: Cantoría',c:'clas',v:'Auditorio Nacional de Música, Sala de Cámara',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',u:'https://auditorionacional.inaem.gob.es/es/programacion',p:'',d:'Ensemble vocal español especializado en polifonía del Renacimiento.',s:[['2026-12-03','19:30']]},
 {t:'Ibermúsica: Yunchan Lim',c:'clas',v:'Auditorio Nacional de Música, Sala Sinfónica',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',u:'https://www.ibermusica.es/programa',p:'',d:'Recital del joven pianista coreano, ganador del Van Cliburn, con sonatas de Mozart.',s:[['2026-12-03','19:30']]},
 {t:'Philippe Jaroussky: Il mio Vivaldi',c:'clas',v:'Auditorio Nacional de Música, Sala Sinfónica',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',u:'https://auditorionacional.inaem.gob.es/es/programacion',p:'',d:'El contratenor francés canta Vivaldi en una sesión nocturna del ciclo Impacta.',s:[['2026-12-03','22:30']]},
@@ -296,6 +299,16 @@ function render(){renderDays();renderChips();renderList()}
 $('days').addEventListener('click',ev=>{const b=ev.target.closest('.day');if(!b)return;pick=b.dataset.k;render();window.scrollTo({top:0})});
 $('chips').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;cat=b.dataset.c;try{localStorage.setItem('agendaCat',cat)}catch(_){}render()});
 render();
+fetch(DATA+'?t='+Date.now(),{cache:'no-store'})
+  .then(r=>r.ok?r.json():Promise.reject(r.status))
+  .then(j=>{
+    if(!j||!Array.isArray(j.events)||!j.events.length)return;
+    EV=j.events.filter(e=>e&&e.t&&CATS[e.c]&&(e.s||e.r));
+    if(j.proxima)$('next').textContent=j.proxima;
+    if(j.fuentes)$('foot').textContent=j.fuentes;
+    render();
+  })
+  .catch(()=>{});
 }
 </script>
 </body>

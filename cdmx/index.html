@@ -88,7 +88,7 @@ footer{margin-top:28px;font-size:13px;color:var(--mut)}
 <div class="chips" id="chips" role="group" aria-label="Filtrar por tipo"></div>
 <main id="list"></main>
 
-<footer>
+<footer id="foot">
   Eventos de las consultas del 5 de diciembre de 2026 (prensa, Música UNAM, Filmoteca UNAM, Cine Tonalá, Zinco Jazz Club y Parker &amp; Lenox). La lista avanza sola: cada día desaparecen los eventos pasados y se muestran los 10 días siguientes. Confirma horario y precio en la boletera antes de comprar.
 </footer>
 </div>
@@ -100,8 +100,11 @@ const MAP=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURICompone
 const ZN='https://zincojazz.com/', PL='https://parkerandlenox.com/cartelera';
 const MUS='https://musica.unam.mx/calendario', FIL='https://www.filmoteca.unam.mx/filmoteca-unam/programacion/';
 const CATS={pop:'Conciertos',jazz:'Jazz',clas:'Clásica',unam:'UNAM',cine:'Cine',esc:'Danza y teatro',expo:'Expos y ferias'};
+// Los eventos se leen de data/cdmx.json en GitHub (lo actualiza la tarea semanal).
+// La lista EV de abajo es solo un respaldo por si GitHub no responde.
+const DATA='https://raw.githubusercontent.com/erniebaca/agendas-culturales/main/data/cdmx.json';
 // s: sesiones [fecha, hora] · r: rango {a,z,dias(0=dom),h}
-const EV=[
+let EV=[
 {t:'Gustavo Cortiñas Quartet',c:'jazz',v:'Zinco Jazz Club, Motolinía 20, Centro',m:'Zinco Jazz Club, Motolinía 20',p:'',d:'Jazz contemporáneo con su cuarteto.',u:ZN,s:[['2026-12-05','21:00']]},
 {t:'Miki Yamanaka Trío feat. Jimmy MacBride',c:'jazz',v:'Zinco Jazz Club, Motolinía 20, Centro',m:'Zinco Jazz Club, Motolinía 20',p:'',d:'La pianista japonesa de la escena de Nueva York, en trío con el baterista Jimmy MacBride.',u:ZN,s:[['2026-12-06','21:00']]},
 {t:'Zinco House Band: Stevie Wonder',c:'jazz',v:'Zinco Jazz Club, Motolinía 20, Centro',m:'Zinco Jazz Club, Motolinía 20',p:'',d:'La banda de la casa toca la música de Stevie Wonder.',u:ZN,s:[['2026-12-09','21:00']]},
@@ -264,6 +267,16 @@ function render(){renderDays();renderChips();renderList()}
 $('days').addEventListener('click',ev=>{const b=ev.target.closest('.day');if(!b)return;pick=b.dataset.k;render();window.scrollTo({top:0})});
 $('chips').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;cat=b.dataset.c;try{localStorage.setItem('agendaCat',cat)}catch(_){}render()});
 render();
+fetch(DATA+'?t='+Date.now(),{cache:'no-store'})
+  .then(r=>r.ok?r.json():Promise.reject(r.status))
+  .then(j=>{
+    if(!j||!Array.isArray(j.events)||!j.events.length)return;
+    EV=j.events.filter(e=>e&&e.t&&CATS[e.c]&&(e.s||e.r));
+    if(j.proxima)$('next').textContent=j.proxima;
+    if(j.fuentes)$('foot').textContent=j.fuentes;
+    render();
+  })
+  .catch(()=>{});
 }
 </script>
 </body>
