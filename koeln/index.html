@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Köln &amp; Bonn">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#c23b2e">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Eventos en Colonia y Bonn</title>
+<!--
+  Esta página es solo el "cascarón" que vive en Netlify.
+  El diseño y el código (app.css, app.js) se cargan desde GitHub a través de jsDelivr,
+  y los eventos desde data/koeln.json. Así, ni la actualización semanal ni los
+  cambios de diseño necesitan volver a publicar en Netlify.
+-->
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/erniebaca/agendas-culturales@main/koeln/app.css">
+<style>
+body{margin:0;font:16px/1.5 system-ui,-apple-system,sans-serif}
+#boot{padding:48px 20px;text-align:center;color:#6a5a5b}
+</style>
+</head>
+<body>
+<div id="app"><p id="boot">Cargando la agenda… · Loading… · Wird geladen…</p></div>
+<script>
+window.AGENDA_SRC='https://cdn.jsdelivr.net/gh/erniebaca/agendas-culturales@main/koeln/';
+window.AGENDA_DATA='https://raw.githubusercontent.com/erniebaca/agendas-culturales/main/data/koeln.json';
+</script>
+<script src="https://cdn.jsdelivr.net/gh/erniebaca/agendas-culturales@main/koeln/app.js" defer onerror="document.getElementById('boot').textContent='No se pudo cargar la agenda. Revisá tu conexión. · Could not load. · Laden fehlgeschlagen.'"></script>
+</body>
+</html>
