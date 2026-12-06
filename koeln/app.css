@@ -68,3 +68,9 @@ footer{margin-top:28px;font-size:13px;color:var(--mut)}
 #nearp .ev:last-of-type{border-bottom:0}
 .nearnote{font-size:12px;color:var(--mut);margin:6px 0 0}
 .btn.map.wk::before{display:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+#trmenu{margin-top:14px;border:1.5px solid var(--g);border-radius:16px;padding:6px 14px 10px;background:var(--card)}
+#trmenu .chips{margin-top:4px}
+.goog-te-banner-frame,.skiptranslate>iframe,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}
+body{top:0!important}
+font[style]{background:transparent!important;box-shadow:none!important}
