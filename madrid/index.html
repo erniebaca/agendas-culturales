@@ -326,6 +326,8 @@ fetch(DATA+'?t='+Date.now(),{cache:'no-store'})
   .then(r=>r.ok?r.json():Promise.reject(r.status))
   .then(j=>{
     if(!j||!Array.isArray(j.events)||!j.events.length)return;
+    if(j.cats&&typeof j.cats==='object')Object.assign(CATS,j.cats);
+    if(j.cats_en&&typeof j.cats_en==='object')Object.assign(CATS_EN,j.cats_en);
     EV=j.events.filter(e=>e&&e.t&&CATS[e.c]&&(e.s||e.r));
     J=j;
     render();
