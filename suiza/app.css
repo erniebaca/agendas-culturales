@@ -1,0 +1,61 @@
+/* VOICE: festive but useful, a pocket cartelera for the Lake Geneva region
+   IDEA: a printed cartelera de bolsillo stamped with the two cantonal shields
+   PICTURE: the Geneva and Vaud shields side by side; the day list is the working thing
+   COLOUR and TYPE: Vaud green dominant on white, Geneva red accent, a touch of gold; Figtree throughout
+   LAYOUT: language switch, shield header, day strip with weather, filter chips, one section per day */
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap');
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1410);--card:light-dark(#f3f7f4,#152019);--ink:light-dark(#14201a,#eef4f0);
+--mut:light-dark(#56645c,#a3b4aa);--line:light-dark(#dfe8e2,#26352c);
+--g:#0b5d3b;--gl:light-dark(#0b5d3b,#4cc48b);--r:#d52b1e;--rl:light-dark(#b8241a,#ff7a6e);--gold:#f2b705}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
+.top{display:flex;justify-content:flex-end;padding-top:12px}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{min-height:36px;min-width:50px;padding:0 10px;border:0;background:transparent;color:var(--ink);font:700 13px Figtree,sans-serif;cursor:pointer;letter-spacing:.02em}
+.lang button[aria-pressed=true]{background:var(--g);color:#fff}
+header{display:flex;align-items:center;gap:16px;padding:4px 0 6px}
+header svg.logo{width:132px;height:auto;flex:none}
+header h1{font-size:clamp(26px,6vw,36px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+#next{color:var(--gl)!important;font-weight:600;font-size:13px!important}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 8px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;scroll-snap-align:start;min-width:64px;min-height:76px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;
+font:inherit;display:grid;place-items:center;padding:6px 8px;cursor:pointer;line-height:1.15}
+.day b{font-size:22px}.day small{font-size:13px;color:var(--mut)}.day i{font-style:normal;font-size:13px;color:var(--gl);font-weight:600}
+.day em{font-style:normal;font-size:12px;color:var(--mut);white-space:nowrap}
+.day[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}.day[aria-pressed=true] small,.day[aria-pressed=true] i,.day[aria-pressed=true] em{color:#e3f3ea}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 4px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14px Figtree,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--rl);outline-offset:2px}
+section{margin-top:22px}
+section h2{position:sticky;top:0;z-index:2;background:var(--bg);margin:0;padding:10px 0 4px;font-size:20px;line-height:1.2;border-bottom:2px solid var(--g);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+section h2 .tag{font-size:13px;color:#fff;background:var(--r);border-radius:6px;padding:2px 8px}
+section h2 .n{margin-left:auto;font-size:14px;color:var(--mut);font-weight:600}
+section h2 .wx{flex-basis:100%;font-size:13px;font-weight:600;color:var(--mut);padding-bottom:4px}
+.ev{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.time{font-weight:800;font-size:18px;color:var(--gl);white-space:nowrap;line-height:1.2}
+.time small{display:block;font-weight:600;font-size:13px;color:var(--mut);white-space:normal}
+.ev h3{margin:0;font-size:17px;line-height:1.25}
+.meta{font-size:14px;color:var(--mut);margin:2px 0 6px}
+.ev p{margin:0 0 10px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--r);color:#fff;font-weight:700;text-decoration:none;font-size:15px}
+.btn.free{background:var(--g)}
+.btn.map{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.map::before{content:"";width:10px;height:10px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--rl);margin-right:8px}
+.cat{font-size:13px;font-weight:600;color:var(--gl);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.ct{font-size:12px;font-weight:800;border-radius:6px;padding:2px 7px;color:#fff;background:var(--r)}
+.ct.VD{background:var(--g)}
+.out{font-size:13px;font-weight:600;color:var(--ink);background:light-dark(#fff6d6,#3a3214);border:1px solid light-dark(#f0dc8a,#5c4f1c);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.price{font-size:13px;color:var(--mut);white-space:nowrap}
+.empty{color:var(--mut);padding:20px 0}
+footer{margin-top:28px;font-size:13px;color:var(--mut)}
+@media(max-width:420px){.ev{grid-template-columns:62px minmax(0,1fr)}header svg.logo{width:104px}}
+@media(prefers-reduced-motion:no-preference){.ev{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
