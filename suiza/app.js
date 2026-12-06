@@ -6,13 +6,13 @@ const WINDOW=10, TZ='Europe/Zurich';
 const CITIES={GE:{name:'Genève',lat:46.2044,lon:6.1432},VD:{name:'Lausanne',lat:46.5197,lon:6.6323}};
 
 const CATS={
- es:{pop:'Pop y rock',clas:'Clásica y ópera',cine:'Cine',museo:'Museos',esc:'Teatro y familia',expo:'Ferias y mercados',aire:'Aire libre',fiesta:'Fiestas y tradiciones'},
- en:{pop:'Pop & rock',clas:'Classical & opera',cine:'Film',museo:'Museums',esc:'Theatre & family',expo:'Fairs & markets',aire:'Outdoors',fiesta:'Festivals & traditions'},
- fr:{pop:'Pop & rock',clas:'Classique & opéra',cine:'Cinéma',museo:'Musées',esc:'Théâtre & famille',expo:'Foires & marchés',aire:'Plein air',fiesta:'Fêtes & traditions'}};
+ es:{pop:'Pop y rock',clas:'Clásica y ópera',cine:'Cine',museo:'Museos',esc:'Teatro y familia',expo:'Ferias y mercados',aire:'Aire libre y nieve',escuela:'Escuela internacional',fiesta:'Fiestas y tradiciones'},
+ en:{pop:'Pop & rock',clas:'Classical & opera',cine:'Film',museo:'Museums',esc:'Theatre & family',expo:'Fairs & markets',aire:'Outdoors & snow',escuela:'International School',fiesta:'Festivals & traditions'},
+ fr:{pop:'Pop & rock',clas:'Classique & opéra',cine:'Cinéma',museo:'Musées',esc:'Théâtre & famille',expo:'Foires & marchés',aire:'Plein air & neige',escuela:'École internationale',fiesta:'Fêtes & traditions'}};
 const TX={
- es:{h1:'Eventos en Vaud y Ginebra',title:'Eventos en Vaud y Ginebra',all:'Todo',days10:'10 días',today:'Hoy',allc:'Todos',and:'y',tbc:'hora por confirmar',until:'hasta el',book:'Reservar',info:'Ver información',map:'Mapa',empty:'Nada de esta categoría este día.',from:'Del',to:'al',pick:'Elegir día',filter:'Filtrar por tipo',loc:'es-ES',hl:'es',loading:'Cargando eventos…',fail:'No se pudieron cargar los eventos. Probá de nuevo en un rato.',out:'Al aire libre',shields:'Escudos de Vaud y Ginebra'},
- en:{h1:'Events in Vaud and Geneva',title:'Events in Vaud and Geneva',all:'All',days10:'10 days',today:'Today',allc:'All',and:'and',tbc:'time TBC',until:'until',book:'Book',info:'More info',map:'Map',empty:'Nothing in this category on this day.',from:'From',to:'to',pick:'Choose a day',filter:'Filter by type',loc:'en-GB',hl:'en',loading:'Loading events…',fail:'Events could not be loaded. Please try again later.',out:'Outdoors',shields:'Coats of arms of Vaud and Geneva'},
- fr:{h1:'Événements Vaud et Genève',title:'Événements Vaud et Genève',all:'Tout',days10:'10 jours',today:'Auj.',allc:'Tous',and:'et',tbc:'heure à confirmer',until:'jusqu’au',book:'Réserver',info:'Plus d’infos',map:'Carte',empty:'Rien dans cette catégorie ce jour-là.',from:'Du',to:'au',pick:'Choisir un jour',filter:'Filtrer par type',loc:'fr-CH',hl:'fr',loading:'Chargement des événements…',fail:'Impossible de charger les événements. Réessayez plus tard.',out:'En plein air',shields:'Armoiries de Vaud et de Genève'}};
+ es:{h1:'¿Qué hacemos?',place:'Vaud y Ginebra',title:'Eventos en Vaud y Ginebra',all:'Todo',days10:'10 días',today:'Hoy',allc:'Todos',and:'y',tbc:'hora por confirmar',until:'hasta el',book:'Reservar',info:'Ver información',map:'Mapa',empty:'Nada de esta categoría este día.',from:'Del',to:'al',pick:'Elegir día',filter:'Filtrar por tipo',loc:'es-ES',hl:'es',loading:'Cargando eventos…',fail:'No se pudieron cargar los eventos. Probá de nuevo en un rato.',out:'Al aire libre',shields:'Escudos de Vaud y Ginebra'},
+ en:{h1:'What shall we do?',place:'Vaud and Geneva',title:'Events in Vaud and Geneva',all:'All',days10:'10 days',today:'Today',allc:'All',and:'and',tbc:'time TBC',until:'until',book:'Book',info:'More info',map:'Map',empty:'Nothing in this category on this day.',from:'From',to:'to',pick:'Choose a day',filter:'Filter by type',loc:'en-GB',hl:'en',loading:'Loading events…',fail:'Events could not be loaded. Please try again later.',out:'Outdoors',shields:'Coats of arms of Vaud and Geneva'},
+ fr:{h1:'On fait quoi ?',place:'Vaud et Genève',title:'Événements Vaud et Genève',all:'Tout',days10:'10 jours',today:'Auj.',allc:'Tous',and:'et',tbc:'heure à confirmer',until:'jusqu’au',book:'Réserver',info:'Plus d’infos',map:'Carte',empty:'Rien dans cette catégorie ce jour-là.',from:'Du',to:'au',pick:'Choisir un jour',filter:'Filtrer par type',loc:'fr-CH',hl:'fr',loading:'Chargement des événements…',fail:'Impossible de charger les événements. Réessayez plus tard.',out:'En plein air',shields:'Armoiries de Vaud et de Genève'}};
 const WXT={es:['despejado','nubes y claros','nublado','niebla','lluvia','nieve','tormenta'],en:['clear','partly cloudy','cloudy','fog','rain','snow','storm'],fr:['dégagé','éclaircies','couvert','brouillard','pluie','neige','orage']};
 function wxk(c){return c<=1?0:c===2?1:c===3?2:c<=48?3:(c>=71&&c<=77)||c===85||c===86?5:c>=95?6:4}
 const WXS=['☀︎','⛅︎','☁︎','≋','☂︎','❄︎','⚡︎'];
@@ -85,7 +85,7 @@ function wxTitle(k,d){const w=WX[k][d];return w?WXT[lang][wxk(w.c)]:''}
 function renderHead(){
  document.documentElement.lang=tx('hl');document.title=tx('title');$('h1').textContent=tx('h1');
  document.querySelector('svg.logo').setAttribute('aria-label',tx('shields'));
- $('sub').textContent=tx('from')+' '+fmt(days[0],{day:'numeric',month:'long'})+' '+tx('to')+' '+fmt(days[WINDOW],{day:'numeric',month:'long'});
+ $('sub').textContent=tx('place')+' · '+tx('from')+' '+fmt(days[0],{day:'numeric',month:'long'})+' '+tx('to')+' '+fmt(days[WINDOW],{day:'numeric',month:'long'});
  $('next').textContent=J?(J['proxima_'+lang]||J.proxima||''):'';
  $('foot').textContent=J?(J['fuentes_'+lang]||J.fuentes||''):'';
  $('days').setAttribute('aria-label',tx('pick'));$('chips').setAttribute('aria-label',tx('filter'));
@@ -105,7 +105,7 @@ function card({e,h,ongoing},day){
  const k=CITIES[e.k]?e.k:'';
  const out=(e.c==='aire'||e.out)&&k&&WX[k][day]?`<span class="out" title="${esc(tx('out')+' · '+CITIES[k].name+': '+wxTitle(k,day))}">${esc(wxLine(k,day))}</span>`:'';
  return `<article class="ev">${time}<div><h3>${esc(L(e,'t'))}</h3><div class="meta">${esc(e.v)}${until}</div><p>${esc(L(e,'d'))}</p>
- <div class="row"><a class="btn${free?' free':''}" href="${esc(e.u)}" target="_blank" rel="noopener">${esc(free?tx('info'):tx('book'))}</a>${e.m===false?'':`<a class="btn map" href="${esc(MAP(e.m||e.v))}" target="_blank" rel="noopener">${esc(tx('map'))}</a>`}${k?`<span class="ct ${k}">${k}</span>`:''}<span class="cat">${esc(CATS[lang][e.c]||e.c)}</span>${out}${e.p?`<span class="price">${esc(L(e,'p'))}</span>`:''}</div></div></article>`;
+ <div class="row"><a class="btn${free?' free':''}" href="${esc(e.u)}" target="_blank" rel="noopener">${esc(free||e.info?tx('info'):tx('book'))}</a>${e.m===false?'':`<a class="btn map" href="${esc(MAP(e.m||e.v))}" target="_blank" rel="noopener">${esc(tx('map'))}</a>`}${k?`<span class="ct ${k}">${k}</span>`:''}<span class="cat">${esc(CATS[lang][e.c]||e.c)}</span>${out}${e.p?`<span class="price">${esc(L(e,'p'))}</span>`:''}</div></div></article>`;
 }
 function renderList(){
  if(state!=='ok'){$('list').innerHTML=`<div class="empty">${esc(tx(state==='loading'?'loading':'fail'))}</div>`;return}
