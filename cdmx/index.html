@@ -28,7 +28,11 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;
 padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
-header{display:flex;align-items:center;gap:16px;padding:18px 0 6px}
+header{display:flex;align-items:center;gap:16px;padding:4px 0 6px}
+.top{display:flex;justify-content:flex-end;padding-top:12px}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{min-height:36px;min-width:52px;padding:0 12px;border:0;background:transparent;color:var(--ink);font:700 13px Figtree,sans-serif;cursor:pointer;letter-spacing:.02em}
+.lang button[aria-pressed=true]{background:var(--g);color:#fff}
 header img.logo{width:120px;height:auto;flex:none}
 header h1{font-size:clamp(26px,6vw,36px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
 header p{margin:4px 0 0;color:var(--mut);font-size:14px}
@@ -67,10 +71,11 @@ footer{margin-top:28px;font-size:13px;color:var(--mut)}
 </head>
 <body>
 <div class="wrap">
+<div class="top"><div class="lang" id="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" aria-pressed="true">ESP</button><button type="button" data-l="en" aria-pressed="false">ENG</button></div></div>
 <header>
   <img class="logo" src="/logo.png" alt="Agenda cultural CDMX" width="180" height="142">
   <div>
-    <h1>Agenda cultural de la CDMX</h1>
+    <h1 id="h1">Agenda cultural de la CDMX</h1>
     <p id="sub">Próximos 10 días</p>
     <p id="next" style="margin:2px 0 0;font-size:13px;color:var(--gl);font-weight:600">Próxima actualización de eventos: jueves 10 de diciembre de 2026</p>
   </div>
@@ -92,6 +97,15 @@ const MAP=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURICompone
 const ZN='https://zincojazz.com/', PL='https://parkerandlenox.com/cartelera';
 const MUS='https://musica.unam.mx/calendario', FIL='https://www.filmoteca.unam.mx/filmoteca-unam/programacion/';
 const CATS={pop:'Conciertos',jazz:'Jazz',clas:'Clásica',unam:'UNAM',cine:'Cine',esc:'Danza y teatro',expo:'Expos y ferias'};
+const CATS_EN={pop:'Concerts',jazz:'Jazz',clas:'Classical',unam:'UNAM',cine:'Film',esc:'Dance & theatre',expo:'Exhibitions & fairs'};
+const TX={es:{h1:'Agenda cultural de la CDMX',title:'Agenda cultural CDMX',all:'Todo',days10:'10 días',today:'Hoy',allc:'Todos',and:'y',tbc:'hora por confirmar',until:'hasta el',book:'Reservar',info:'Ver información',map:'Mapa',empty:'Nada de esta categoría este día.',from:'Del',to:'al',pick:'Elegir día',filter:'Filtrar por tipo',loc:'es-MX',hl:'es'},
+en:{h1:'Mexico City Cultural Agenda',title:'Mexico City Cultural Agenda',all:'All',days10:'10 days',today:'Today',allc:'All',and:'and',tbc:'time TBC',until:'until',book:'Book',info:'More info',map:'Map',empty:'Nothing in this category on this day.',from:'From',to:'to',pick:'Choose a day',filter:'Filter by type',loc:'en-US',hl:'en'}};
+let lang='es';
+try{lang=localStorage.getItem('agendaLang')||((navigator.language||'').toLowerCase().startsWith('en')?'en':'es')}catch(_){}
+const tx=k=>TX[lang][k], CAT=()=>lang==='en'?CATS_EN:CATS;
+const L=(e,k)=>lang==='en'&&e.en&&e.en[k]?e.en[k]:e[k];
+const LR=(e,k)=>lang==='en'&&e.en&&e.en[k]?e.en[k]:e.r[k];
+let J=null;
 // Los eventos se leen de data/cdmx.json en GitHub (lo actualiza la tarea semanal).
 // La lista EV de abajo es solo un respaldo por si GitHub no responde.
 const DATA='https://raw.githubusercontent.com/erniebaca/agendas-culturales/main/data/cdmx.json';
@@ -214,7 +228,7 @@ const todayISO=new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date())
 const base=new Date(todayISO+'T12:00:00Z');
 const days=[...Array(WINDOW+1)].map((_,i)=>{const d=new Date(base);d.setUTCDate(d.getUTCDate()+i);return iso(d)});
 const wd=s=>new Date(s+'T12:00:00Z').getUTCDay();
-const fmt=(s,o)=>new Date(s+'T12:00:00Z').toLocaleDateString('es-MX',{timeZone:'UTC',...o});
+const fmt=(s,o)=>new Date(s+'T12:00:00Z').toLocaleDateString(tx('loc'),{timeZone:'UTC',...o});
 
 function on(day){
   const out=[];
@@ -230,32 +244,41 @@ try{cat=localStorage.getItem('agendaCat')||'all'}catch(_){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-$('sub').textContent='Del '+fmt(days[0],{day:'numeric',month:'long'})+' al '+fmt(days[WINDOW],{day:'numeric',month:'long'})+' · se actualiza sola cada día';
+const NEXT0=$('next').textContent, FOOT0=$('foot').textContent;
+function renderHead(){
+  document.documentElement.lang=tx('hl'); document.title=tx('title'); $('h1').textContent=tx('h1');
+  $('sub').textContent=tx('from')+' '+fmt(days[0],{day:'numeric',month:'long'})+' '+tx('to')+' '+fmt(days[WINDOW],{day:'numeric',month:'long'});
+  $('next').textContent=(lang==='en'&&J&&J.proxima_en)||(J&&J.proxima)||NEXT0;
+  $('foot').textContent=(lang==='en'&&J&&J.fuentes_en)||(J&&J.fuentes)||FOOT0;
+  $('days').setAttribute('aria-label',tx('pick')); $('chips').setAttribute('aria-label',tx('filter'));
+  for(const b of $('lang').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.l===lang));
+}
 
 function count(day){return on(day).filter(x=>cat==='all'||x.e.c===cat).length}
 
 function renderDays(){
-  $('days').innerHTML=[['all','Todo','10 días','']].concat(days.map((d,i)=>[d,i===0?'Hoy':fmt(d,{weekday:'short'}),fmt(d,{day:'numeric'}),count(d)])).map(([k,a,b,n])=>
+  $('days').innerHTML=[['all',tx('all'),tx('days10'),'']].concat(days.map((d,i)=>[d,i===0?tx('today'):fmt(d,{weekday:'short'}),fmt(d,{day:'numeric'}),count(d)])).map(([k,a,b,n])=>
     `<button class="day" data-k="${k}" aria-pressed="${pick===k}"><small>${esc(a)}</small><b>${esc(k==='all'?'★':b)}</b>${k==='all'?'':`<i>${n}</i>`}</button>`).join('');
 }
 function renderChips(){
-  $('chips').innerHTML=[['all','Todos']].concat(Object.entries(CATS)).map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${cat===k}">${esc(l)}</button>`).join('');
+  $('chips').innerHTML=[['all',tx('allc')]].concat(Object.entries(CAT())).map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${cat===k}">${esc(l)}</button>`).join('');
 }
 function card({e,h,ongoing}){
-  const time=ongoing?`<div class="time">◷<small>${esc(e.r.h)}</small></div>`:`<div class="time">${h.length?esc(h[0]):'—'}${h.length>1?`<small>y ${esc(h.slice(1).join(', '))}</small>`:''}${!h.length?'<small>hora por confirmar</small>':''}</div>`;
+  const time=ongoing?`<div class="time">◷<small>${esc(LR(e,'h'))}</small></div>`:`<div class="time">${h.length?esc(h[0]):'—'}${h.length>1?`<small>${tx('and')} ${esc(h.slice(1).join(', '))}</small>`:''}${!h.length?`<small>${tx('tbc')}</small>`:''}</div>`;
   const free=e.free||/libre/i.test(e.p);
-  return `<article class="ev">${time}<div><h3>${esc(e.t)}</h3><div class="meta">${esc(e.v)}${ongoing?' · hasta el '+esc(fmt(e.r.z,{day:'numeric',month:'short'})):''}</div><p>${esc(e.d)}</p>
-  <div class="row"><a class="btn${free?' free':''}" href="${esc(e.u)}" target="_blank" rel="noopener">${free?'Ver información':'Reservar'}</a>${e.m===false?'':`<a class="btn map" href="${esc(MAP(e.m||e.v))}" target="_blank" rel="noopener">Mapa</a>`}<span class="cat">${esc(CATS[e.c])}</span>${e.p?`<span class="price">${esc(e.p)}</span>`:''}</div></div></article>`;
+  return `<article class="ev">${time}<div><h3>${esc(L(e,'t'))}</h3><div class="meta">${esc(e.v)}${ongoing?' · '+tx('until')+' '+esc(fmt(e.r.z,{day:'numeric',month:'short'})):''}</div><p>${esc(L(e,'d'))}</p>
+  <div class="row"><a class="btn${free?' free':''}" href="${esc(e.u)}" target="_blank" rel="noopener">${free?tx('info'):tx('book')}</a>${e.m===false?'':`<a class="btn map" href="${esc(MAP(e.m||e.v))}" target="_blank" rel="noopener">${tx('map')}</a>`}<span class="cat">${esc(CAT()[e.c])}</span>${e.p?`<span class="price">${esc(L(e,'p'))}</span>`:''}</div></div></article>`;
 }
 function renderList(){
   const list=(pick==='all'?days:[pick]).map((d,i)=>{
     const items=on(d).filter(x=>cat==='all'||x.e.c===cat);
     const isToday=d===todayISO;
-    return `<section><h2>${esc(fmt(d,{weekday:'long',day:'numeric',month:'long'}))}${isToday?'<span class="tag">Hoy</span>':''}<span class="n">${items.length}</span></h2>${items.length?items.map(card).join(''):'<div class="empty">Nada de esta categoría este día.</div>'}</section>`;
+    return `<section><h2>${esc(fmt(d,{weekday:'long',day:'numeric',month:'long'}))}${isToday?`<span class="tag">${tx('today')}</span>`:''}<span class="n">${items.length}</span></h2>${items.length?items.map(card).join(''):`<div class="empty">${tx('empty')}</div>`}</section>`;
   }).join('');
   $('list').innerHTML=list;
 }
-function render(){renderDays();renderChips();renderList()}
+function render(){renderHead();renderDays();renderChips();renderList()}
+$('lang').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.dataset.l===lang)return;lang=b.dataset.l;try{localStorage.setItem('agendaLang',lang)}catch(_){}render()});
 $('days').addEventListener('click',ev=>{const b=ev.target.closest('.day');if(!b)return;pick=b.dataset.k;render();window.scrollTo({top:0})});
 $('chips').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;cat=b.dataset.c;try{localStorage.setItem('agendaCat',cat)}catch(_){}render()});
 render();
@@ -264,8 +287,7 @@ fetch(DATA+'?t='+Date.now(),{cache:'no-store'})
   .then(j=>{
     if(!j||!Array.isArray(j.events)||!j.events.length)return;
     EV=j.events.filter(e=>e&&e.t&&CATS[e.c]&&(e.s||e.r));
-    if(j.proxima)$('next').textContent=j.proxima;
-    if(j.fuentes)$('foot').textContent=j.fuentes;
+    J=j;
     render();
   })
   .catch(()=>{});

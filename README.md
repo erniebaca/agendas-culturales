@@ -17,3 +17,5 @@ La lista de eventos dentro de `index.html` es solo un respaldo por si GitHub no 
 Formato de `data/<ciudad>.json`: `actualizado` (AAAA-MM-DD), `proxima` (texto de la línea
 "Próxima actualización…"), `fuentes` (texto del pie) y `events` (un objeto por línea, con las
 mismas claves que usa la página: t, c, v, m, p, d, u, free, s o r).
+Las páginas son bilingües (selector ESP/ENG). Cada archivo tiene también `proxima_en` y `fuentes_en`,
+y cada evento un objeto `en` con la traducción: `t` y `d` siempre, y `p`, `h` o `fin` cuando tienen texto.
