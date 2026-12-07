@@ -19,7 +19,7 @@ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-
 .lang button{min-height:36px;min-width:50px;padding:0 10px;border:0;background:transparent;color:var(--ink);font:700 13px Figtree,sans-serif;cursor:pointer;letter-spacing:.02em}
 .lang button[aria-pressed=true]{background:var(--g);color:#fff}
 header{display:flex;align-items:center;gap:16px;padding:4px 0 6px}
-header svg.logo{width:132px;height:auto;flex:none}
+header svg.logo{width:134px;height:auto;flex:none}
 header h1{font-size:clamp(26px,6vw,36px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
 header p{margin:4px 0 0;color:var(--mut);font-size:14px}
 #next{color:var(--gl)!important;font-weight:600;font-size:13px!important}
@@ -57,10 +57,16 @@ section h2 .wx{flex-basis:100%;font-size:13px;font-weight:600;color:var(--mut);p
 .price{font-size:13px;color:var(--mut);white-space:nowrap}
 .empty{color:var(--mut);padding:20px 0}
 footer{margin-top:28px;font-size:13px;color:var(--mut)}
-@media(max-width:420px){.ev{grid-template-columns:62px minmax(0,1fr)}header svg.logo{width:104px}}
+@media(max-width:420px){.ev{grid-template-columns:62px minmax(0,1fr)}header svg.logo{width:112px}}
 @media(prefers-reduced-motion:no-preference){.ev{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.distwrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.distlbl{font-weight:700;font-size:13px;color:var(--mut)}
 .zone button{min-width:0;padding:0 11px}
+.ct.FR{background:#1f4fa0}
+.dist{font-size:13px;font-weight:600;color:var(--mut)}
 .kidsrow{padding:8px 0 0}
 .kidsbtn{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--g);background:transparent;color:var(--gl);font:700 14px Figtree,sans-serif;cursor:pointer}
 .kidsbtn[aria-pressed=true]{background:var(--g);color:#fff}
 .kid{font-size:13px;font-weight:700;color:var(--gl);background:light-dark(#e6f2ec,#16301f);border-radius:999px;padding:3px 10px}
+.snow{font-size:13px;font-weight:700;color:light-dark(#1b5e8a,#8cc8f0);background:light-dark(#e6f1fa,#14283a);border-radius:999px;padding:3px 10px}
+.btn.map.wk::before{display:none}
