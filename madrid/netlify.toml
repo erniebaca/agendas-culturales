@@ -5,3 +5,8 @@
   # Netlify solo publica si cambia algo dentro de esta carpeta.
   # Los eventos (data/madrid.json) se actualizan sin volver a publicar.
   ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"

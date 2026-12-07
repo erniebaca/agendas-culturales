@@ -21,5 +21,9 @@
    "sizes": "180x180",
    "type": "image/png"
   }
- ]
+ ],
+ "id": "/",
+ "scope": "/",
+ "lang": "es",
+ "description": "Agenda cultural de Madrid: conciertos, clásica, jazz, cine, museos y más, de los próximos 10 días."
 }

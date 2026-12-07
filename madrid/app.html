@@ -67,11 +67,26 @@ section h2 .n{margin-left:auto;font-size:14px;color:var(--mut);font-weight:600}
 footer{margin-top:28px;font-size:13px;color:var(--mut)}
 @media(max-width:420px){.ev{grid-template-columns:62px minmax(0,1fr)}header img.logo{width:112px}}
 @media(prefers-reduced-motion:no-preference){.ev{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.top{justify-content:space-between;align-items:center;gap:8px}
+.inst{display:none;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--g);background:transparent;color:var(--gl);font:700 13px Figtree,sans-serif;cursor:pointer}
+.inst svg{width:16px;height:16px;flex:none}
+.inst.show{display:inline-flex}
+.idlg{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(20,10,12,.55);padding:16px}
+.idlg.show{display:flex}
+.ibox{width:100%;max-width:440px;background:var(--bg);color:var(--ink);border-radius:20px;padding:20px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3);margin-bottom:env(safe-area-inset-bottom)}
+.ibox h2{margin:0 0 4px;font-size:20px;line-height:1.2}
+.ibox p.isub{margin:0 0 12px;color:var(--mut);font-size:14px}
+.ibox ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.ibox li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.ibox li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ibox li svg{width:22px;height:22px;vertical-align:-5px;margin:0 2px;color:var(--gl)}
+.ibox .iclose{margin-top:12px;width:100%;min-height:46px;border:0;border-radius:12px;background:var(--g);color:#fff;font:700 16px Figtree,sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.idlg.show .ibox{animation:up .25s ease both}@keyframes up{from{transform:translateY(24px);opacity:0}}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="top"><div class="lang" id="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" aria-pressed="true">ESP</button><button type="button" data-l="en" aria-pressed="false">ENG</button></div></div>
+<div class="top"><button type="button" class="inst" id="inst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7m-3-3 3 3 3-3"/><path d="M10 18.5h4"/></svg><span id="instT">Instalar en tu teléfono</span></button><div class="lang" id="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" aria-pressed="true">ESP</button><button type="button" data-l="en" aria-pressed="false">ENG</button></div></div>
 <header>
   <img class="logo" alt="Bandera de la Comunidad de Madrid" src="/logo.png">
   <div>
@@ -333,6 +348,55 @@ fetch(DATA+'?t='+Date.now(),{cache:'no-store'})
     render();
   })
   .catch(()=>{});
+}
+</script>
+<div class="idlg" id="idlg" role="dialog" aria-modal="true" aria-labelledby="idlgH"><div class="ibox"><h2 id="idlgH"></h2><p class="isub" id="idlgS"></p><ol id="idlgL"></ol><button type="button" class="iclose" id="idlgC"></button></div></div>
+<script>
+{
+/* Botón "Instalar en tu teléfono": Android abre la ventana de instalación; iPhone muestra los pasos. */
+const SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+const PL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+const DOTS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+const T={es:{btn:'Instalar en tu teléfono',close:'Entendido',
+  ios_h:'Instalar en tu iPhone',ios_s:'Apple no permite instalar con un solo toque. Son tres pasos:',
+  ios:['Toca el botón <b>Compartir</b> '+SH+' (en Safari, abajo; en Chrome, arriba a la derecha).','Desliza y elige <b>Añadir a pantalla de inicio</b> '+PL+'.','Toca <b>Añadir</b>. El ícono aparecerá junto a tus apps.'],
+  and_h:'Instalar en tu Android',and_s:'Desde Chrome:',
+  and:['Toca el menú '+DOTS+' arriba a la derecha.','Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.','Confirma con <b>Instalar</b>. El ícono aparecerá junto a tus apps.']},
+ en:{btn:'Install on your phone',close:'Got it',
+  ios_h:'Install on your iPhone',ios_s:'Apple doesn’t allow one-tap installs. It takes three steps:',
+  ios:['Tap the <b>Share</b> button '+SH+' (in Safari at the bottom; in Chrome at the top right).','Scroll and choose <b>Add to Home Screen</b> '+PL+'.','Tap <b>Add</b>. The icon will appear with your apps.'],
+  and_h:'Install on your Android',and_s:'In Chrome:',
+  and:['Tap the menu '+DOTS+' at the top right.','Choose <b>Install app</b> or <b>Add to Home screen</b>.','Confirm with <b>Install</b>. The icon will appear with your apps.']}};
+const $=id=>document.getElementById(id);
+const ua=navigator.userAgent||'';
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+const isAnd=/Android/i.test(ua);
+const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(_){return false}};
+const lg=()=>(document.documentElement.lang||'es').toLowerCase().startsWith('en')?'en':'es';
+let bip=window.__bip||null;
+const btn=$('inst'), dlg=$('idlg');
+function label(){ $('instT').textContent=T[lg()].btn; }
+function update(){ btn.classList.toggle('show',!standalone()&&(isIOS||isAnd||!!bip)); label(); }
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;window.__bip=e;update();});
+window.addEventListener('appinstalled',()=>{bip=null;window.__bip=null;btn.classList.remove('show');});
+function steps(kind){
+  const t=T[lg()];
+  $('idlgH').textContent=t[kind+'_h']; $('idlgS').textContent=t[kind+'_s'];
+  $('idlgL').innerHTML=t[kind].map(x=>'<li><span>'+x+'</span></li>').join('');
+  $('idlgC').textContent=t.close; dlg.classList.add('show'); $('idlgC').focus();
+}
+btn.addEventListener('click',()=>{
+  if(bip){ const p=bip; bip=null; window.__bip=null;
+    try{ p.prompt(); (p.userChoice||Promise.resolve()).then(r=>{ if(r&&r.outcome==='accepted')btn.classList.remove('show'); }); }catch(_){ steps(isIOS?'ios':'and'); }
+    return; }
+  steps(isIOS?'ios':'and');
+});
+$('idlgC').addEventListener('click',()=>dlg.classList.remove('show'));
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dlg.classList.remove('show')});
+$('lang').addEventListener('click',()=>setTimeout(label,0));
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('/sw.js').catch(()=>{}); }
+update();
 }
 </script>
 </body>

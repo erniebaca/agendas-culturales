@@ -18,6 +18,8 @@
 <script>
 /* Cascarón de Netlify: carga siempre la última versión de la página desde GitHub
    (madrid/app.html), así los cambios de diseño no requieren volver a publicar en Netlify. */
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){});}
 (function(){
  var R='https://raw.githubusercontent.com/erniebaca/agendas-culturales/main/madrid/app.html',
      J='https://cdn.jsdelivr.net/gh/erniebaca/agendas-culturales@main/madrid/app.html';
