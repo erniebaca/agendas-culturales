@@ -293,5 +293,99 @@ fetch(DATA+'?t='+Date.now(),{cache:'no-store'})
   .catch(()=>{});
 }
 </script>
+<script>
+/* ==== Botón "Instalar en tu teléfono" (compartido por las agendas) ====
+   Android: abre la ventana del sistema para instalar. iPhone: muestra los pasos.
+   Idioma: sigue el atributo lang de la página (es, en, fr, de). */
+(function(){
+ try{
+ if(window.__instDone)return; window.__instDone=true;
+ var ua=navigator.userAgent||'';
+ var isIOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ var isAnd=/Android/i.test(ua);
+ function standalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(_){return false}}
+ var meta=document.querySelector('meta[name="theme-color"]');
+ var AC=(meta&&meta.content)||'#c8102e';
+ var SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+ var PL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+ var MENU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>';
+ var DOTS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+ var T={
+  es:{btn:'Instalar en tu teléfono',close:'Entendido',
+   ios_h:'Instalar en tu iPhone',ios_s:'Apple no permite instalar con un solo toque. Son tres pasos en Safari:',
+   ios:['Toca el botón de menú '+MENU+' junto a la dirección y luego <b>Compartir</b> '+SH+'. En iPhones más antiguos, Compartir está directamente abajo; en Chrome, arriba a la derecha.','Desliza y elige <b>Añadir a pantalla de inicio</b> '+PL+'.','Toca <b>Añadir</b>. El ícono aparecerá junto a tus apps.'],
+   and_h:'Instalar en tu Android',and_s:'Desde Chrome:',
+   and:['Toca el menú '+DOTS+' arriba a la derecha.','Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.','Confirma con <b>Instalar</b>. El ícono aparecerá junto a tus apps.']},
+  en:{btn:'Install on your phone',close:'Got it',
+   ios_h:'Install on your iPhone',ios_s:'Apple doesn’t allow one-tap installs. Three steps in Safari:',
+   ios:['Tap the menu button '+MENU+' next to the address, then <b>Share</b> '+SH+'. On older iPhones Share is right at the bottom; in Chrome, at the top right.','Scroll and choose <b>Add to Home Screen</b> '+PL+'.','Tap <b>Add</b>. The icon will appear with your apps.'],
+   and_h:'Install on your Android',and_s:'In Chrome:',
+   and:['Tap the menu '+DOTS+' at the top right.','Choose <b>Install app</b> or <b>Add to Home screen</b>.','Confirm with <b>Install</b>. The icon will appear with your apps.']},
+  fr:{btn:'Installer sur votre téléphone',close:'Compris',
+   ios_h:'Installer sur votre iPhone',ios_s:'Apple ne permet pas l’installation en un seul geste. Trois étapes dans Safari :',
+   ios:['Touchez le bouton de menu '+MENU+' à côté de l’adresse, puis <b>Partager</b> '+SH+'. Sur les iPhone plus anciens, Partager est directement en bas ; dans Chrome, en haut à droite.','Faites défiler et choisissez <b>Sur l’écran d’accueil</b> '+PL+'.','Touchez <b>Ajouter</b>. L’icône apparaîtra avec vos apps.'],
+   and_h:'Installer sur votre Android',and_s:'Dans Chrome :',
+   and:['Touchez le menu '+DOTS+' en haut à droite.','Choisissez <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.','Confirmez avec <b>Installer</b>. L’icône apparaîtra avec vos apps.']},
+  de:{btn:'Auf dem Handy installieren',close:'Verstanden',
+   ios_h:'Auf dem iPhone installieren',ios_s:'Apple erlaubt keine Installation mit einem Tipp. Drei Schritte in Safari:',
+   ios:['Tippen Sie auf die Menütaste '+MENU+' neben der Adresse und dann auf <b>Teilen</b> '+SH+'. Auf älteren iPhones ist Teilen direkt unten; in Chrome oben rechts.','Scrollen Sie und wählen Sie <b>Zum Home-Bildschirm</b> '+PL+'.','Tippen Sie auf <b>Hinzufügen</b>. Das Symbol erscheint bei Ihren Apps.'],
+   and_h:'Auf Android installieren',and_s:'In Chrome:',
+   and:['Tippen Sie oben rechts auf das Menü '+DOTS+'.','Wählen Sie <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>.','Bestätigen Sie mit <b>Installieren</b>. Das Symbol erscheint bei Ihren Apps.']}
+ };
+ function lg(){var l=(document.documentElement.lang||'es').slice(0,2).toLowerCase();return T[l]?l:'es'}
+ var css='.inst-row{display:flex;padding-top:12px}'+
+  '.inst-b{display:none;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid '+AC+';background:transparent;color:'+AC+';font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}'+
+  '.inst-b.show{display:inline-flex}.inst-b svg{width:16px;height:16px;flex:none}'+
+  '.inst-d{position:fixed;inset:0;z-index:9999;display:none;align-items:flex-end;justify-content:center;background:rgba(15,15,15,.55);padding:16px}'+
+  '.inst-d.show{display:flex}'+
+  '.inst-x{width:100%;max-width:440px;background:#fff;color:#1b1b1b;border-radius:20px;padding:20px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-family:inherit;margin-bottom:env(safe-area-inset-bottom)}'+
+  '@media(prefers-color-scheme:dark){.inst-x{background:#1d1d1f;color:#f4f4f4}.inst-x li{border-color:#333!important}}'+
+  '.inst-x h2{margin:0 0 4px;font-size:20px;line-height:1.2}.inst-x p{margin:0 0 12px;opacity:.75;font-size:14px}'+
+  '.inst-x ol{margin:0;padding:0;list-style:none;counter-reset:s}'+
+  '.inst-x li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-top:1px solid #e6e6e6;font-size:16px;line-height:1.45}'+
+  '.inst-x li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:'+AC+';color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}'+
+  '.inst-x li svg{width:22px;height:22px;vertical-align:-5px;margin:0 2px;color:'+AC+'}'+
+  '.inst-x button{margin-top:12px;width:100%;min-height:46px;border:0;border-radius:12px;background:'+AC+';color:#fff;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer}';
+ var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ var btn=document.getElementById('inst');
+ if(!btn){
+  btn=document.createElement('button');btn.type='button';btn.className='inst-b';btn.id='inst';
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7m-3-3 3 3 3-3"/><path d="M10 18.5h4"/></svg><span></span>';
+  var row=document.createElement('div');row.className='inst-row';row.appendChild(btn);
+  var top=document.querySelector('.top');
+  if(top&&top.parentNode)top.parentNode.insertBefore(row,top);
+  else{var w=document.querySelector('.wrap')||document.body;w.insertBefore(row,w.firstChild)}
+ }
+ var span=btn.querySelector('span');
+ var dlg=document.createElement('div');dlg.className='inst-d';dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');
+ dlg.innerHTML='<div class="inst-x"><h2></h2><p></p><ol></ol><button type="button"></button></div>';
+ document.body.appendChild(dlg);
+ var bip=window.__bip||null;
+ function label(){if(span)span.textContent=T[lg()].btn}
+ function update(){btn.classList.toggle('show',!standalone()&&(isIOS||isAnd||!!bip));label()}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();bip=e;window.__bip=e;update()});
+ window.addEventListener('appinstalled',function(){bip=null;window.__bip=null;btn.classList.remove('show')});
+ function steps(kind){
+  var t=T[lg()];
+  dlg.querySelector('h2').textContent=t[kind+'_h'];
+  dlg.querySelector('p').textContent=t[kind+'_s'];
+  dlg.querySelector('ol').innerHTML=t[kind].map(function(x){return '<li><span>'+x+'</span></li>'}).join('');
+  var c=dlg.querySelector('button');c.textContent=t.close;dlg.classList.add('show');c.focus();
+ }
+ btn.addEventListener('click',function(){
+  if(bip){var p=bip;bip=null;window.__bip=null;
+   try{p.prompt();(p.userChoice||Promise.resolve()).then(function(r){if(r&&r.outcome==='accepted')btn.classList.remove('show')})}catch(_){steps(isIOS?'ios':'and')}
+   return}
+  steps(isIOS?'ios':'and');
+ });
+ dlg.querySelector('button').addEventListener('click',function(){dlg.classList.remove('show')});
+ dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.classList.remove('show')});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')dlg.classList.remove('show')});
+ try{new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}catch(_){}
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){})}
+ update();
+ }catch(err){}
+})();
+</script>
 </body>
 </html>

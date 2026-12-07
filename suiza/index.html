@@ -26,6 +26,8 @@ body{margin:0;font:16px/1.5 system-ui,-apple-system,sans-serif}
 <body>
 <div id="app"><p id="boot">Cargando la agenda… · Loading… · Chargement…</p></div>
 <script>
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){});}
 window.AGENDA_DATA='https://raw.githubusercontent.com/erniebaca/agendas-culturales/main/data/suiza.json';
 /* Carga siempre la última versión publicada en GitHub: pide el último commit
    y usa esa versión exacta en jsDelivr (sin esperar su caché de ~12 h). */
