@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda Madrid">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#c8102e">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Agenda cultural Madrid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festive but useful, a pocket cartelera for every morning
+   IDEA: a printed cartelera de bolsillo with the Madrid flag as its stamp
+   PICTURE: the brushed red flag with seven stars; the day list is the working thing
+   COLOUR and TYPE: Madrid red dominant on white, deep ink, a small warm gold for focus; Figtree throughout
+   LAYOUT: logo header, day strip, filter chips, then one section per day with hanging times */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#140c0e);--card:light-dark(#f8f4f4,#21151a);--ink:light-dark(#1b1416,#f6eff0);
+--mut:light-dark(#6a5b5f,#b9a6aa);--line:light-dark(#ecdfe1,#3a272d);
+--g:#c8102e;--gl:light-dark(#b40d28,#ff6b7d);--r:#c8102e;--rl:light-dark(#9a0b22,#ffb3bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
+header{display:flex;align-items:center;gap:16px;padding:4px 0 6px}
+.top{display:flex;justify-content:flex-end;padding-top:12px}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{min-height:36px;min-width:52px;padding:0 12px;border:0;background:transparent;color:var(--ink);font:700 13px Figtree,sans-serif;cursor:pointer;letter-spacing:.02em}
+.lang button[aria-pressed=true]{background:var(--g);color:#fff}
+header img.logo{width:150px;height:auto;flex:none}
+header h1{font-size:clamp(26px,6vw,36px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 8px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;scroll-snap-align:start;min-width:62px;min-height:68px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;
+font:inherit;display:grid;place-items:center;padding:6px 8px;cursor:pointer;line-height:1.15}
+.day b{font-size:22px}.day small{font-size:13px;color:var(--mut)}.day i{font-style:normal;font-size:13px;color:var(--gl);font-weight:600}
+.day[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}.day[aria-pressed=true] small,.day[aria-pressed=true] i{color:#e6f4ec}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 4px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14px Figtree,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--rl);outline-offset:2px}
+section{margin-top:22px}
+section h2{position:sticky;top:0;z-index:2;background:var(--bg);margin:0;padding:10px 0 8px;font-size:20px;line-height:1.2;border-bottom:2px solid var(--g);display:flex;gap:10px;align-items:baseline}
+section h2 .tag{font-size:13px;color:#fff;background:var(--r);border-radius:6px;padding:2px 8px}
+section h2 .n{margin-left:auto;font-size:14px;color:var(--mut);font-weight:600}
+.ev{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.time{font-weight:800;font-size:18px;color:var(--gl);white-space:nowrap;line-height:1.2}
+.time small{display:block;font-weight:600;font-size:13px;color:var(--mut);white-space:normal}
+.ev h3{margin:0;font-size:17px;line-height:1.25}
+.meta{font-size:14px;color:var(--mut);margin:2px 0 6px}
+.ev p{margin:0 0 10px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--r);color:#fff;font-weight:700;text-decoration:none;font-size:15px}
+.btn.free{background:#1b6e4a}
+.btn.map{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.map::before{content:"";width:10px;height:10px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--rl);margin-right:8px}
+.cat{font-size:13px;font-weight:600;color:var(--gl);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.price{font-size:13px;color:var(--mut);white-space:nowrap}
+.empty{color:var(--mut);padding:20px 0}
+footer{margin-top:28px;font-size:13px;color:var(--mut)}
+@media(max-width:420px){.ev{grid-template-columns:62px minmax(0,1fr)}header img.logo{width:112px}}
+@media(prefers-reduced-motion:no-preference){.ev{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><div class="lang" id="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" aria-pressed="true">ESP</button><button type="button" data-l="en" aria-pressed="false">ENG</button></div></div>
+<header>
+  <img class="logo" alt="Bandera de la Comunidad de Madrid" src="/logo.png">
+  <div>
+    <h1 id="h1">Agenda cultural de Madrid</h1>
+    <p id="sub">Próximos 10 días</p>
+    <p id="next" style="margin:2px 0 0;font-size:13px;color:var(--gl);font-weight:600">Próxima actualización de eventos: jueves 10 de diciembre de 2026</p>
+  </div>
+</header>
+
+<nav class="days" id="days" aria-label="Elegir día"></nav>
+<div class="chips" id="chips" role="group" aria-label="Filtrar por tipo"></div>
+<main id="list"></main>
+
+<footer id="foot">
+  Eventos recopilados el 3 de diciembre de 2026 de prensa y agendas de Madrid (Madrid24horas, Café Central, Filmoteca Española, Cineteca Madrid, Círculo de Bellas Artes, Auditorio Nacional, Fundación Juan March, Teatro Monumental, museos y teatros; fiestas y eventos de la ciudad y la provincia del Ayuntamiento de Madrid y la Comunidad de Madrid). La lista avanza sola: cada día desaparecen los eventos pasados y se muestran los 10 días siguientes, en hora de Madrid. Confirma horario y precio antes de comprar.
+</footer>
+</div>
+
+<script>
+{
+const G=q=>'https://www.google.com/search?q='+encodeURIComponent('entradas '+q+' Madrid');
+const MAP=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+', Madrid');
+const CC='https://cafecentralmadrid.com/programacion/', FE='https://entradasfilmoteca.sacatuentrada.es/';
+const CATS={pop:'Conciertos',jazz:'Jazz',clas:'Clásica, ópera y zarzuela',cine:'Cine de autor',museo:'Museos',esc:'Teatro y familia',expo:'Ferias y planes',fiesta:'Fiestas y eventos de la ciudad'};
+const CATS_EN={pop:'Concerts',jazz:'Jazz',clas:'Classical, opera & zarzuela',cine:'Art-house film',museo:'Museums',esc:'Theatre & family',expo:'Fairs & outings',fiesta:'City festivities'};
+const TX={es:{h1:'Agenda cultural de Madrid',title:'Agenda cultural Madrid',all:'Todo',days10:'10 días',today:'Hoy',allc:'Todos',and:'y',tbc:'hora por confirmar',until:'hasta el',book:'Reservar',info:'Ver información',map:'Mapa',empty:'Nada de esta categoría este día.',from:'Del',to:'al',pick:'Elegir día',filter:'Filtrar por tipo',loc:'es-ES',hl:'es-ES'},
+en:{h1:'Madrid Cultural Agenda',title:'Madrid Cultural Agenda',all:'All',days10:'10 days',today:'Today',allc:'All',and:'and',tbc:'time TBC',until:'until',book:'Book',info:'More info',map:'Map',empty:'Nothing in this category on this day.',from:'From',to:'to',pick:'Choose a day',filter:'Filter by type',loc:'en-GB',hl:'en'}};
+let lang='es';
+try{lang=localStorage.getItem('agendaLang')||((navigator.language||'').toLowerCase().startsWith('en')?'en':'es')}catch(_){}
+const tx=k=>TX[lang][k], CAT=()=>lang==='en'?CATS_EN:CATS;
+const L=(e,k)=>lang==='en'&&e.en&&e.en[k]?e.en[k]:e[k];
+const LR=(e,k)=>lang==='en'&&e.en&&e.en[k]?e.en[k]:e.r[k];
+let J=null;
+const NAV='https://www.navidadmadrid.com/programa', CAM='https://www.visitmadrid.es/navidad-madrid-2026-belenes-vivientes-planes-navidenos-comunidad';
+// Los eventos se leen de data/madrid.json en GitHub (lo actualiza la tarea semanal).
+// La lista EV de abajo es solo un respaldo por si GitHub no responde.
+const DATA='https://raw.githubusercontent.com/erniebaca/agendas-culturales/main/data/madrid.json';
+// s: sesiones [fecha, hora] · r: rango {a,z,dias(0=dom),h}
+let EV=[
+{t:'CNDM: Cantoría',c:'clas',v:'Auditorio Nacional de Música, Sala de Cámara',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',u:'https://auditorionacional.inaem.gob.es/es/programacion',p:'',d:'Ensemble vocal español especializado en polifonía del Renacimiento.',s:[['2026-12-03','19:30']]},
+{t:'Ibermúsica: Yunchan Lim',c:'clas',v:'Auditorio Nacional de Música, Sala Sinfónica',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',u:'https://www.ibermusica.es/programa',p:'',d:'Recital del joven pianista coreano, ganador del Van Cliburn, con sonatas de Mozart.',s:[['2026-12-03','19:30']]},
+{t:'Philippe Jaroussky: Il mio Vivaldi',c:'clas',v:'Auditorio Nacional de Música, Sala Sinfónica',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',u:'https://auditorionacional.inaem.gob.es/es/programacion',p:'',d:'El contratenor francés canta Vivaldi en una sesión nocturna del ciclo Impacta.',s:[['2026-12-03','22:30']]},
+{t:'Orquesta Juvenil Europea de Madrid',c:'clas',v:'Auditorio Nacional de Música, Sala Sinfónica',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',u:'https://auditorionacional.inaem.gob.es/es/programacion',p:'',d:'«Scheherazade & The Black Knight»: Rimski-Kórsakov y más, por jóvenes músicos.',s:[['2026-12-04','19:30']]},
+{t:'OCNE Satélite: Chigi Codex',c:'clas',v:'Auditorio Nacional de Música, Sala Sinfónica',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',u:'https://auditorionacional.inaem.gob.es/es/programacion',p:'',d:'Polifonía renacentista del célebre Códice Chigi, con el Coro Nacional de España.',s:[['2026-12-05','19:30']]},
+{t:'Orquesta Sinfónica Chamartín: Noche de Cine y Jazz',c:'clas',v:'Auditorio Nacional de Música, Sala de Cámara',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',u:'https://auditorionacional.inaem.gob.es/es/programacion',p:'',d:'Bandas sonoras y clásicos del jazz en versión orquestal.',s:[['2026-12-05','19:30']]},
+{t:'Ibermúsica: El Mesías de Haendel',c:'clas',v:'Auditorio Nacional de Música, Sala Sinfónica',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',u:'https://www.ibermusica.es/programa',p:'Últimas entradas',d:'Le Concert d’Astrée, orquesta y coro, dirigidos por Emmanuelle Haïm.',s:[['2026-12-10','19:30']]},
+{t:'Juan March: Madrid, capital del flamenco',c:'clas',v:'Fundación Juan March, Castelló 77',m:'Fundación Juan March, Castelló 77',u:'https://www.march.es/es/madrid/conciertos',p:'Gratis',free:1,d:'Ciclo «Cartografías del flamenco», con José Maya, El Peli, Lucky Losada y otros.',s:[['2026-12-04','']]},
+{t:'Juan March: Canción latina, un latido compartido',c:'clas',v:'Fundación Juan March, Castelló 77',m:'Fundación Juan March, Castelló 77',u:'https://www.march.es/es/madrid/conciertos',p:'Gratis',free:1,d:'Concierto en familia: de la cumbia y el bolero al tango y Bad Bunny. Invitaciones gratuitas.',s:[['2026-12-05','12:00']]},
+{t:'Juan March: Guido García Sánchez',c:'clas',v:'Fundación Juan March, Castelló 77',m:'Fundación Juan March, Castelló 77',u:'https://www.march.es/es/madrid/conciertos',p:'Gratis',free:1,d:'Proyecto de un joven músico de hasta 30 años, con el mismo programa domingo y lunes.',s:[['2026-12-06',''],['2026-12-07','']]},
+{t:'Juan March: El arca de Noé',c:'clas',v:'Fundación Juan March, Castelló 77',m:'Fundación Juan March, Castelló 77',u:'https://www.march.es/es/madrid/conciertos',p:'Gratis',free:1,d:'Aula de (Re)estrenos: Jordi Francés dirige al ensemble Sonido Extremo en música contemporánea española.',s:[['2026-12-09','']]},
+{t:'Andrómeda y Perseo',c:'clas',v:'Teatro de la Comedia, Príncipe 14',m:'Teatro de la Comedia, Calle del Príncipe 14',u:'https://teatrodelazarzuela.inaem.gob.es/',p:'',d:'Zarzuela barroca, producción del Teatro de la Zarzuela con motivo de sus 170 años.',s:[['2026-12-04',''],['2026-12-05',''],['2026-12-06',''],['2026-12-08',''],['2026-12-09',''],['2026-12-10',''],['2026-12-11',''],['2026-12-12',''],['2026-12-13','']]},
+{t:'Les Ballets Espagnols de «La Argentina»',c:'esc',v:'Teatro de la Zarzuela, Jovellanos 4',m:'Teatro de la Zarzuela, Calle de Jovellanos 4',u:'https://teatrodelazarzuela.inaem.gob.es/',p:'Desde 16 €',d:'Danza española en homenaje a la bailarina Antonia Mercé, «La Argentina».',s:[['2026-12-11',''],['2026-12-12',''],['2026-12-13','']]},
+{t:'Cine Doré: Tierra y libertad',c:'cine',v:'Filmoteca Española · Cine Doré, Santa Isabel 3',m:'Cine Doré, Calle de Santa Isabel 3',p:'',d:'Ken Loach, 1995. Ciclo «Guerra civil. 90 años».',u:FE,s:[['2026-12-03','17:30']]},
+{t:'Cine Doré: Aurora de esperanza',c:'cine',v:'Filmoteca Española · Cine Doré, Santa Isabel 3',m:'Cine Doré, Calle de Santa Isabel 3',p:'',d:'Antonio Sau, 1937.',u:FE,s:[['2026-12-03','19:00']]},
+{t:'Cine Doré: Por un puñado de dólares',c:'cine',v:'Filmoteca Española · Cine Doré, Santa Isabel 3',m:'Cine Doré, Calle de Santa Isabel 3',p:'',d:'Sergio Leone, 1964. Ciclo «Trilogía del dólar».',u:FE,s:[['2026-12-03','20:30']]},
+{t:'Cine Doré: El bueno, el feo y el malo',c:'cine',v:'Filmoteca Española · Cine Doré, Santa Isabel 3',m:'Cine Doré, Calle de Santa Isabel 3',p:'',d:'Cierre de la trilogía del dólar de Sergio Leone, en varias sesiones. Consulta el día y la hora en la Filmoteca.',u:FE,r:{a:'2026-12-05',z:'2026-12-17',dias:[0,2,3,4,5,6],h:'Ver sesiones'}},
+{t:'Taemin',c:'pop',v:'Palacio Vistalegre',p:'',d:'El cantante de K-pop, exmiembro de SHINee, en solitario.',u:G('Taemin Vistalegre'),s:[['2026-12-03','']]},
+{t:'The Sadies + Terra Lightfoot',c:'pop',v:'Sala Villanos',p:'',d:'Country y rock alternativo canadiense.',u:G('The Sadies Sala Villanos'),s:[['2026-12-03','']]},
+{t:'Grandes del Góspel',c:'clas',v:'Teatro Fernán Gómez, Sala Guirau, Plaza de Colón 4',m:'Teatro Fernán Gómez, Plaza de Colón 4',p:'',d:'32.ª edición: estreno europeo de «JOY» de Soweto Gospel Choir, The Black Heritage Choir y The New Orleans Gospel Choir.',u:'https://www.esmadrid.com/agenda/festival-grandes-gospel-madrid-fernan-gomez-centro-cultural-villa',r:{a:'2026-12-03',z:'2026-12-12',h:'Varias funciones'}},
+{t:'Bunbury — Nuevas Mutaciones Tour',c:'pop',v:'Movistar Arena',p:'Desde 50 €',d:'Enrique Bunbury repasa su repertorio en la gira Nuevas Mutaciones.',u:G('Bunbury Movistar Arena'),s:[['2026-12-04','']]},
+{t:'Papa Roach',c:'pop',v:'Palacio Vistalegre',p:'',d:'Nu metal y rock alternativo estadounidense. Algunas fuentes lo sitúan en el Movistar Arena: confirma el recinto en tu entrada.',u:G('Papa Roach'),s:[['2026-12-04','']]},
+{t:'Jamie Woon',c:'pop',v:'Café Berlín',p:'',d:'Soul electrónico del cantante británico en formato club.',u:G('Jamie Woon Café Berlín'),s:[['2026-12-04','']]},
+{t:'La Sra. Tomasa',c:'pop',v:'Sala But',p:'',d:'Fusión de funk, cumbia y ritmos latinos para bailar.',u:G('La Sra Tomasa Sala But'),s:[['2026-12-04','']]},
+{t:'Excelentia: Abba, Queen, Beatles y otros grandes del pop',c:'clas',v:'Auditorio Nacional de Música, Sala de Cámara',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',p:'',d:'Clásicos del pop en versión orquestal.',u:'https://fundacionexcelentia.koobin.com/',s:[['2026-12-04','19:30']]},
+{t:'Trilog',c:'jazz',v:'Sala Villanos',p:'',d:'Jazz flamenco dentro del ciclo Villanos del Jazz.',u:G('Trilog Sala Villanos'),s:[['2026-12-05','']]},
+{t:'Yo quiero ser… (CantaJuego)',c:'esc',v:'Palacio Municipal de IFEMA',p:'Desde 15 €',d:'Espectáculo de música y baile para niños de 1 a 8 años, de unos 80 minutos.',u:G('CantaJuego Yo quiero ser IFEMA'),s:[['2026-12-05','12:30'],['2026-12-05','16:00'],['2026-12-05','19:00']]},
+{t:'Parade, el circo de los valientes',c:'esc',v:'Teatro Bellas Artes',p:'Desde 19,50 €',d:'Títeres y circo para mayores de 3 años: un elefantito vence su miedo para salvar un circo.',u:G('Parade el circo de los valientes Teatro Bellas Artes'),s:[['2026-12-05','12:00'],['2026-12-06','12:00'],['2026-12-07','12:00'],['2026-12-08','12:00']]},
+{t:'A puerta cerrada',c:'esc',v:'Teatros del Canal, Sala Verde',m:'Teatros del Canal, Cea Bermúdez 1',p:'',d:'Nueva producción de la obra de Sartre dirigida por Ainhoa Amestoy, con Isabel Ordaz, Pere Ponce y Olivia Molina.',u:'https://www.teatroscanal.com/',r:{a:'2026-12-05',z:'2026-12-30',h:'Consulta horarios'}},
+{t:'Shrek The Musical JR.',c:'esc',v:'Teatro La Latina',p:'Desde 16,50 €',d:'Musical familiar con hasta 60 jóvenes intérpretes cantando y bailando en directo.',u:G('Shrek The Musical JR Teatro La Latina'),r:{a:'2026-12-05',z:'2027-01-04',h:'Consulta horarios'}},
+{t:'The Sheepdogs',c:'pop',v:'Sala But',p:'',d:'Rock clásico setentero desde Canadá.',u:G('The Sheepdogs Sala But'),s:[['2026-12-06','']]},
+{t:'Museos gratis por el Día de la Constitución',c:'museo',v:'Reina Sofía, Arqueológico Nacional, Romanticismo y Museo de América',m:'Museo Reina Sofía',p:'Gratis',free:1,d:'Entrada libre todo el día en varios museos estatales. En el Reina Sofía puedes recorrer el laberinto de pollo frito de Marta Minujín.',u:'https://www.museoreinasofia.es/',s:[['2026-12-06','']]},
+{t:'Mónica Naranjo',c:'pop',v:'Movistar Arena',p:'',d:'La diva del pop español en gran formato.',u:G('Mónica Naranjo Movistar Arena'),s:[['2026-12-07','']]},
+{t:'Miguel Ríos',c:'pop',v:'Movistar Arena',p:'',d:'El veterano del rock español con sus clásicos.',u:G('Miguel Ríos Movistar Arena'),s:[['2026-12-08','']]},
+{t:'Rikas',c:'pop',v:'Sala Copérnico',p:'',d:'Pop bailable y desenfadado de la banda catalana.',u:G('Rikas Sala Copérnico'),s:[['2026-12-09','']]},
+{t:'Coro de la ORCAM: Esencias de Villancicos',c:'clas',v:'Auditorio Nacional de Música, Sala de Cámara',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',p:'',d:'Javier Carmena dirige al Coro de la Comunidad de Madrid en un programa navideño.',u:G('ORCAM Esencias de Villancicos Auditorio Nacional'),s:[['2026-12-09','19:30']]},
+{t:'Jowell & Randy',c:'pop',v:'Movistar Arena',p:'',d:'Reguetón puertorriqueño de la vieja escuela.',u:G('Jowell y Randy Movistar Arena'),s:[['2026-12-10','']]},
+{t:'Cecilio G',c:'pop',v:'Sala But',p:'',d:'Trap y rap del artista barcelonés.',u:G('Cecilio G Sala But'),s:[['2026-12-10','']]},
+{t:'Diegote',c:'pop',v:'Sala Villanos',p:'',d:'Flamenco pop y urbano.',u:G('Diegote Sala Villanos'),s:[['2026-12-10','']]},
+{t:'Hombres G',c:'pop',v:'Movistar Arena',p:'',d:'Los éxitos del pop ochentero madrileño, dos noches seguidas.',u:G('Hombres G Movistar Arena'),s:[['2026-12-11','21:00'],['2026-12-12','21:00']]},
+{t:'Mamas Gun',c:'pop',v:'Sala Villanos',p:'',d:'Soul británico con groove setentero.',u:G('Mamas Gun Sala Villanos'),s:[['2026-12-11','']]},
+{t:'Feria de Artesanía de Recoletos',c:'expo',v:'Paseo de Recoletos, entre Cibeles y Colón',m:'Paseo de Recoletos',p:'Gratis',free:1,d:'Cerámica, joyería, textil y más, comprado directamente a los artesanos.',u:'https://www.google.com/search?q='+encodeURIComponent('Feria Mercado de Artesanía Recoletos 2026'),r:{a:'2026-12-01',z:'2026-12-30',h:'Todo el día'}},
+{t:'El universo freudiano de Dalí',c:'museo',v:'Museo Nacional Thyssen-Bornemisza',m:'Museo Thyssen-Bornemisza',u:'https://www.museothyssen.org/',p:'',d:'Cómo la lectura de Freud marcó la obra de Dalí.',r:{a:'2026-10-20',z:'2027-01-24',dias:[0,2,3,4,5,6],h:'Mar a dom'}},
+{t:'Mauritshuis ♥ Thyssen: obras maestras de La Haya',c:'museo',v:'Museo Nacional Thyssen-Bornemisza',m:'Museo Thyssen-Bornemisza',u:'https://www.museothyssen.org/',p:'',d:'Pintura del Siglo de Oro holandés, con la «Vista de Delft» de Vermeer.',r:{a:'2026-10-09',z:'2027-01-10',dias:[0,2,3,4,5,6],h:'Mar a dom'}},
+{t:'Seba Calfuqueo. Cautín',c:'museo',v:'Museo Nacional Thyssen-Bornemisza',m:'Museo Thyssen-Bornemisza',u:'https://www.museothyssen.org/',p:'',d:'Exposición temporal de la artista mapuche chilena.',r:{a:'2026-10-06',z:'2027-01-17',dias:[0,2,3,4,5,6],h:'Mar a dom'}},
+{t:'Kenny Scharf',c:'museo',v:'Museo Nacional Thyssen-Bornemisza',m:'Museo Thyssen-Bornemisza',u:'https://www.museothyssen.org/',p:'',d:'El pop y el grafiti del artista estadounidense.',r:{a:'2026-11-30',z:'2027-01-17',dias:[0,2,3,4,5,6],h:'Mar a dom'}},
+{t:'Hans Baldung Grien',c:'museo',v:'Museo Nacional del Prado',m:'Museo del Prado',u:'https://www.museodelprado.es/',p:'',d:'Pintor y grabador del Renacimiento alemán, discípulo de Durero.',r:{a:'2026-11-24',z:'2027-03-07',h:'Horario del museo'}},
+{t:'Mariana de Austria',c:'museo',v:'Museo Nacional del Prado',m:'Museo del Prado',u:'https://www.museodelprado.es/',p:'',d:'Nueva muestra sobre la reina y regente retratada por Velázquez. Se inaugura el 1 de diciembre.',r:{a:'2026-12-01',z:'2027-03-31',h:'Horario del museo',fin:'desde el 1 de diciembre'}},
+{t:'Rilke y la pintura española',c:'museo',v:'Museo Nacional del Prado',m:'Museo del Prado',u:'https://www.museodelprado.es/',p:'',d:'La relación del poeta Rainer Maria Rilke con la pintura española.',r:{a:'2026-11-30',z:'2026-12-31',h:'Horario del museo',fin:'consulta fechas'}},
+{t:'Eli Cortiñas: La máquina sueña con humo',c:'museo',v:'Museo Reina Sofía',m:'Museo Reina Sofía',u:'https://www.museoreinasofia.es/',p:'',d:'Instalaciones y videoarte de la artista hispano-alemana.',r:{a:'2026-09-23',z:'2027-03-08',dias:[0,1,3,4,5,6],h:'Cerrado los martes'}},
+{t:'Miguel Ángel Rojas',c:'museo',v:'Museo Reina Sofía',m:'Museo Reina Sofía',u:'https://www.museoreinasofia.es/',p:'',d:'Retrospectiva del artista colombiano.',r:{a:'2026-11-30',z:'2026-12-31',dias:[0,1,3,4,5,6],h:'Cerrado los martes',fin:'consulta fechas'}},
+{t:'La otra orilla de la vanguardia',c:'museo',v:'Fundación MAPFRE, Sala Recoletos',m:'Fundación MAPFRE Sala Recoletos, Paseo de Recoletos 23',u:'https://www.fundacionmapfre.org/arte-y-cultura/',p:'',d:'Cómo los artistas de vanguardia encontraron inspiración en otras tradiciones.',r:{a:'2026-09-24',z:'2027-01-10',h:'Horario del centro'}},
+{t:'Minor White',c:'museo',v:'Fundación MAPFRE, Sala Recoletos',m:'Fundación MAPFRE Sala Recoletos, Paseo de Recoletos 23',u:'https://www.fundacionmapfre.org/arte-y-cultura/',p:'',d:'Fotografía del maestro estadounidense del paisaje y la abstracción.',r:{a:'2026-11-30',z:'2027-01-10',h:'Horario del centro'}},
+{t:'Interior Berlanga',c:'museo',v:'CaixaForum Madrid',m:'CaixaForum Madrid, Paseo del Prado 36',u:'https://caixaforum.org/es/madrid',p:'',d:'El universo de Luis García Berlanga: cine, vida y humor.',r:{a:'2026-11-30',z:'2026-12-31',h:'Horario del centro',fin:'consulta fechas'}},
+{t:'Somos Naturaleza',c:'museo',v:'CaixaForum Madrid',m:'CaixaForum Madrid, Paseo del Prado 36',u:'https://caixaforum.org/es/madrid',p:'',d:'Experiencia audiovisual inmersiva sobre la naturaleza.',r:{a:'2026-06-03',z:'2027-03-07',h:'Horario del centro'}},
+{t:'Arquitecturas del Museo Sorolla (1905-2026)',c:'museo',v:'Museo Sorolla, General Martínez Campos 37',m:'Museo Sorolla',u:'https://www.culturaydeporte.gob.es/msorolla/',p:'',d:'La historia de la casa-museo del pintor a través de su arquitectura.',r:{a:'2026-11-30',z:'2026-12-31',dias:[0,2,3,4,5,6],h:'Mar a dom',fin:'consulta fechas'}},
+{t:'Cineteca: Cine Polska y FESCIMED',c:'cine',m:'Cineteca Madrid, Matadero, Paseo de la Chopera 14',v:'Cineteca Madrid (Matadero)',u:'https://www.cinetecamadrid.com/',p:'',d:'Dos muestras simultáneas: cine polaco y el festival de cine y memoria democrática.',r:{a:'2026-12-01',z:'2026-12-06',h:'Varias sesiones'}},
+{t:'Cineteca: La Carn',c:'cine',m:'Cineteca Madrid, Matadero, Paseo de la Chopera 14',v:'Cineteca Madrid (Matadero)',u:'https://www.cinetecamadrid.com/',p:'',d:'Estreno de Joan Porcel, adaptación de la obra teatral de Lluís Garau (83 min).',s:[['2026-12-04','20:00'],['2026-12-05','20:00'],['2026-12-06','20:00']]},
+{t:'Cineteca: Las casas en mí',c:'cine',m:'Cineteca Madrid, Matadero, Paseo de la Chopera 14',v:'Cineteca Madrid (Matadero)',u:'https://www.cinetecamadrid.com/',p:'',d:'Documental en la programación de diciembre de la Cineteca.',s:[['2026-12-08','19:30']]},
+{t:'Cineteca: Colores primarios',c:'cine',m:'Cineteca Madrid, Matadero, Paseo de la Chopera 14',v:'Cineteca Madrid (Matadero)',u:'https://www.cinetecamadrid.com/',p:'',d:'Proyección en la programación de diciembre de la Cineteca.',s:[['2026-12-09','19:00']]},
+{t:'Cine Estudio: Bailar la muerte',c:'cine',v:'Cine Estudio del Círculo de Bellas Artes',m:'Círculo de Bellas Artes, Marqués de Casa Riera 4',u:'https://www.circulobellasartes.com/cine-estudio/',p:'Estreno · precio reducido',d:'Estreno de Luis E. Parés.',s:[['2026-12-02','17:00'],['2026-12-06','21:30']]},
+{t:'Cine Estudio: Fomos ficando sós',c:'cine',v:'Cine Estudio del Círculo de Bellas Artes',m:'Círculo de Bellas Artes, Marqués de Casa Riera 4',u:'https://www.circulobellasartes.com/cine-estudio/',p:'8 €',d:'Estreno de Adrián Canoura, con presentación y coloquio.',s:[['2026-12-03','17:00']]},
+{t:'Cine Estudio: Espantapájaros',c:'cine',v:'Cine Estudio del Círculo de Bellas Artes',m:'Círculo de Bellas Artes, Marqués de Casa Riera 4',u:'https://www.circulobellasartes.com/cine-estudio/',p:'5,50 €',d:'Jerry Schatzberg (1973), con Gene Hackman y Al Pacino.',s:[['2026-12-03','19:00']]},
+{t:'Cine Estudio: Chicho o mientras el cuerpo aguante',c:'cine',v:'Cine Estudio del Círculo de Bellas Artes',m:'Círculo de Bellas Artes, Marqués de Casa Riera 4',u:'https://www.circulobellasartes.com/cine-estudio/',p:'8 €',d:'Estreno de Fernando Trueba: una comedia didáctica.',s:[['2026-12-03','21:30']]},
+{t:'Cine Estudio: Fatherland',c:'cine',v:'Cine Estudio del Círculo de Bellas Artes',m:'Círculo de Bellas Artes, Marqués de Casa Riera 4',u:'https://www.circulobellasartes.com/cine-estudio/',p:'8 €',d:'Estreno de Paweł Pawlikowski.',s:[['2026-12-04','17:00'],['2026-12-05','19:15'],['2026-12-06','17:00']]},
+{t:'Cine Estudio: Out of the Blue',c:'cine',v:'Cine Estudio del Círculo de Bellas Artes',m:'Círculo de Bellas Artes, Marqués de Casa Riera 4',u:'https://www.circulobellasartes.com/cine-estudio/',p:'5,50 €',d:'Dennis Hopper (1980).',s:[['2026-12-04','19:00']]},
+{t:'Cine Estudio: Club Kid',c:'cine',v:'Cine Estudio del Círculo de Bellas Artes',m:'Círculo de Bellas Artes, Marqués de Casa Riera 4',u:'https://www.circulobellasartes.com/cine-estudio/',p:'8 €',d:'Estreno de Jordan Firstman.',s:[['2026-12-04','21:00'],['2026-12-05','21:15'],['2026-12-06','19:00']]},
+{t:'Cine Estudio: Los cangrejos',c:'cine',v:'Cine Estudio del Círculo de Bellas Artes',m:'Círculo de Bellas Artes, Marqués de Casa Riera 4',u:'https://www.circulobellasartes.com/cine-estudio/',p:'8 €',d:'Estreno de Rubén Seca, con presentación y coloquio.',s:[['2026-12-05','17:00']]},
+{t:'Cartelera de Golem (V.O.)',c:'cine',v:'Golem Madrid, Martín de los Heros 14',m:'Cines Golem, Martín de los Heros 14',u:'https://www.ecartelera.com/cines/0,30,1.html',p:'',d:'Las salas en versión original más antiguas de Madrid (abiertas en 1977 como Alphaville).',r:{a:'2026-11-30',z:'2026-12-31',h:'Consulta sesiones',fin:'cartelera diaria'}},
+{t:'Cartelera de Renoir Retiro y Plaza de España (V.O.S.E.)',c:'cine',v:'Renoir Retiro (Narváez 42) y Plaza de España',m:'Cines Renoir Retiro, Narváez 42',u:'https://www.ecartelera.com/cines/0,30,1.html',p:'',d:'La primera cadena española dedicada a la versión original subtitulada; cumple 40 años en 2026.',r:{a:'2026-11-30',z:'2026-12-31',h:'Consulta sesiones',fin:'cartelera diaria'}},
+{t:'Cartelera de Cines Embajadores',c:'cine',v:'Cines Embajadores, Glorieta de Santa María de la Cabeza',m:'Cines Embajadores, Glorieta Santa María de la Cabeza',u:'https://www.ecartelera.com/cines/0,30,1.html',p:'',d:'Programación alternativa a los estrenos comerciales, mucha en V.O.S.E.',r:{a:'2026-11-30',z:'2026-12-31',h:'Consulta sesiones',fin:'cartelera diaria'}},
+{t:'Cartelera de Verdi Madrid',c:'cine',v:'Cines Verdi, Bravo Murillo 28',m:'Cines Verdi Madrid, Bravo Murillo 28',u:'https://www.ecartelera.com/cines/0,30,1.html',p:'',d:'Cine de autor y versión original en Chamberí.',r:{a:'2026-11-30',z:'2026-12-31',h:'Consulta sesiones',fin:'cartelera diaria'}},
+{t:'Cartelera de Pequeño Cine Estudio',c:'cine',v:'Pequeño Cine Estudio, Magallanes 1',m:'Pequeño Cine Estudio, Magallanes 1',u:'https://www.ecartelera.com/cines/0,30,1.html',p:'',d:'Sala pequeña de reestrenos y cine clásico en versión original.',r:{a:'2026-11-30',z:'2026-12-31',h:'Consulta sesiones',fin:'cartelera diaria'}},
+{t:'Sala Equis',c:'cine',v:'Sala Equis, Duque de Alba 4',m:'Sala Equis, Calle del Duque de Alba 4',u:'https://salaequis.es/',p:'',d:'Cine con bar y terraza en un antiguo palacete del siglo XIX, con ciclos temáticos.',r:{a:'2026-11-30',z:'2026-12-31',h:'Consulta su web',fin:'ciclos propios'}},
+{t:'Mercado de Navidad de la Plaza Mayor',c:'fiesta',v:'Plaza Mayor',m:'Plaza Mayor',u:NAV,p:'Gratis',free:1,d:'El mercadillo de siempre: 104 casetas de belenes, figuras, adornos y artículos de broma. Viernes, sábados y vísperas abre hasta las 22 h. Organiza el Ayuntamiento.',r:{a:'2026-11-27',z:'2026-12-31',h:'10–21 h'}},
+{t:'Belén del Ayuntamiento',c:'fiesta',v:'CentroCentro (Palacio de Cibeles), Patio de Operaciones',m:'CentroCentro, Plaza de Cibeles 1',u:NAV,p:'Gratis',free:1,d:'El belén municipal en el gran patio del Palacio de Cibeles.',r:{a:'2026-11-26',z:'2027-01-05',h:'10:30–19 h'}},
+{t:'Belén napolitano del Museo de Historia',c:'fiesta',v:'Museo de Historia de Madrid, Fuencarral 78',m:'Museo de Historia de Madrid, Fuencarral 78',u:NAV,p:'Gratis',free:1,d:'Belén napolitano en la capilla del museo municipal.',r:{a:'2026-12-01',z:'2027-02-02',h:'10–20 h'}},
+{t:'Navidad en Sol: Belén de la Comunidad',c:'fiesta',v:'Real Casa de Correos, Puerta del Sol',m:'Real Casa de Correos, Puerta del Sol 7',u:CAM,p:'Gratis',free:1,d:'Belén de más de 500 figuras a varias alturas, con villancicos de coros en el patio y exposición de fotos en la fachada. El 4 de diciembre abre a las 15 h.',r:{a:'2026-11-26',z:'2027-01-06',h:'10–22 h'}},
+{t:'Navidad en Sol: luz y sonido en la Real Casa de Correos',c:'fiesta',v:'Fachada de la Real Casa de Correos, Puerta del Sol',m:'Puerta del Sol 7',u:CAM,p:'Gratis',free:1,d:'Proyección de luz y música sobre la fachada de la sede de la Comunidad, cada 20 minutos.',r:{a:'2026-12-03',z:'2027-01-06',h:'18–24 h, cada 20 min'}},
+{t:'La Estación de la Navidad y 012 Reyes Magos',c:'fiesta',v:'Real Casa de Postas, Plaza de Pontejos 3',m:'Plaza de Pontejos 3',u:CAM,p:'Gratis',free:1,d:'Experiencia inmersiva de Metro de Madrid; a la salida, los niños pueden hablar con los Reyes Magos. Junto a ella, el Bosque de los Deseos. El 3 de diciembre abre a las 18 h.',r:{a:'2026-12-03',z:'2027-01-05',h:'10–22 h'}},
+{t:'Belén viviente de Pezuela de las Torres',c:'fiesta',v:'Plaza de la Picota, Pezuela de las Torres',m:'Plaza de la Picota, Pezuela de las Torres',u:CAM,p:'Gratis',free:1,d:'Belén viviente con mercado navideño desde las 12 h y concierto a las 20:30. Puertas a las 17 h; aparcamiento gratis.',s:[['2026-12-06','18:15'],['2026-12-06','19:15']]},
+{t:'Marimorena: Zambombada de Madrid',c:'fiesta',v:'Salida desde la Casa de la Villa, Plaza de la Villa',m:'Casa de la Villa, Plaza de la Villa',u:NAV,p:'Gratis',free:1,d:'Pasacalles de zambombas y villancicos flamencos por el Madrid de los Austrias.',s:[['2026-12-13','12:30']]},
+{t:'Cibeles sobre hielo',c:'fiesta',v:'CentroCentro, Galería de Cristal',m:'CentroCentro, Plaza de Cibeles 1',u:NAV,p:'',d:'Pista de patinaje bajo la cubierta de cristal del Palacio de Cibeles, en sesiones por turnos.',r:{a:'2026-12-13',z:'2027-01-06',h:'Sesiones 11:20–20:50'}},
+{t:'Mercado de Navidad de Alcalá de Henares',c:'fiesta',v:'Plaza de Cervantes, Alcalá de Henares',m:'Plaza de Cervantes, Alcalá de Henares',u:CAM,p:'Gratis',free:1,d:'Casetas navideñas en la plaza mayor de la ciudad de Cervantes, a 35 minutos en Cercanías.',r:{a:'2026-11-27',z:'2027-01-06',h:'11–15 y 17–22 h'}},
+{t:'Mercado iluminado de San Lorenzo de El Escorial',c:'fiesta',v:'Patios de la Casa de Cultura, San Lorenzo de El Escorial',m:'Casa de Cultura, San Lorenzo de El Escorial',u:CAM,p:'Gratis',free:1,d:'Casetas de madera iluminadas con artesanía. Cierra el 9, 10, 14, 15, 16, 17 y 25 de diciembre y el 1 de enero.',r:{a:'2026-12-04',z:'2027-01-04',h:'11–15 y 17–21 h'}},
+{t:'Mágicas Navidades de Torrejón de Ardoz',c:'fiesta',v:'Parque del Ocio, Torrejón de Ardoz',m:'Parque del Ocio, Torrejón de Ardoz',u:CAM,p:'Desde 5 €',d:'Gran parque navideño con luces, atracciones y espectáculos, entre ellos un Papá Noel que vuela cada noche. Cierra el 24 y 31 de diciembre.',r:{a:'2026-11-14',z:'2027-01-10',h:'Desde las 16 h'}},
+{t:'Getávoli, parque de la Navidad de Getafe',c:'fiesta',v:'Recinto Ferial, Getafe',m:'Recinto Ferial de Getafe',u:CAM,p:'',d:'Parque temático navideño municipal. Horario aún por confirmar.',r:{a:'2026-12-03',z:'2027-01-10',h:'Consulta horario'}},
+{t:'Navipark, feria de Navidad de Móstoles',c:'fiesta',v:'Parque Finca Liana, Móstoles',m:'Parque Finca Liana, Móstoles',u:CAM,p:'Gratis',free:1,d:'Feria navideña con atracciones y puestos. Fines de semana y festivos abre desde las 12 h.',r:{a:'2026-11-21',z:'2027-01-06',h:'Lun–vie desde 17 h'}},
+{t:'OCNE: Sinfónico 09',c:'clas',v:'Auditorio Nacional de Música, Sala Sinfónica',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',u:'https://ocne.inaem.gob.es/',p:'',d:'Anna Rakitina dirige a la Orquesta Nacional de España, con Josu de Solaun al piano: Caroline Shaw, Britten y Elgar.',s:[['2026-12-11','19:30'],['2026-12-12','19:30'],['2026-12-13','11:30']]},
+{t:'CNDM: Cuarteto Casals',c:'clas',v:'Auditorio Nacional de Música, Sala de Cámara',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',u:'https://auditorionacional.inaem.gob.es/es/programacion',p:'',d:'El cuarteto de cuerda español más internacional, en el ciclo del Centro Nacional de Difusión Musical.',s:[['2026-12-10','19:30']]},
+{t:'CNDM: Zambomba Flamenca de Jerez',c:'clas',v:'Auditorio Nacional de Música, Sala de Cámara',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',u:'https://auditorionacional.inaem.gob.es/es/programacion',p:'',d:'Villancicos flamencos al estilo de las zambombas jerezanas.',s:[['2026-12-11','19:30']]},
+{t:'XVI Concierto de Navidad OSCE-JMJ',c:'clas',v:'Auditorio Nacional de Música, Sala Sinfónica',m:'Auditorio Nacional de Música, Príncipe de Vergara 146',u:'https://auditorionacional.inaem.gob.es/es/programacion',p:'',d:'Concierto navideño sinfónico en la sala grande del Auditorio.',s:[['2026-12-09','19:30']]},
+{t:'Simon Boccanegra',c:'clas',v:'Teatro Real, Sala Principal',m:'Teatro Real, Plaza de Isabel II',u:'https://www.teatroreal.es/es/espectaculo/simon-boccanegra',p:'',d:'Ópera de Verdi dirigida por Nicola Luisotti, con Ludovic Tézier y Francesco Meli (reparto A) o Daniel Luis de Vicente y Piero Pretti (reparto B).',s:[['2026-12-16','19:30'],['2026-12-19','19:30'],['2026-12-20','18:00'],['2026-12-23','19:30'],['2026-12-26','19:30'],['2026-12-27','18:00'],['2026-12-29','19:30'],['2026-12-30','19:30']]},
+{t:'Carmina Burana: Gala de Navidad del Teatro Real',c:'clas',v:'Teatro Real',m:'Teatro Real, Plaza de Isabel II',u:'https://www.teatroreal.es/es/espectaculo/gala-de-navidad',p:'Desde 29 €',d:'El Coro del Teatro Real y solistas de Crescendo cantan Orff en versión para dos pianos y percusión. Media etiqueta y copa de champán incluida.',s:[['2026-12-17','19:30']]},
+{t:'Flamenco Real: Gema Moneo y Gabriel de la Tomasa',c:'esc',v:'Teatro Real',m:'Teatro Real, Plaza de Isabel II',u:'https://www.teatroreal.es/es/calendario',p:'',d:'Baile y cante en el ciclo flamenco del Teatro Real; estreno el día 9.',s:[['2026-12-09','20:00'],['2026-12-10','20:00'],['2026-12-11','20:00']]},
+{t:'Concierto de Navidad: Un día en canciones',c:'esc',v:'Real Teatro de Retiro',m:'Real Teatro de Retiro, Madrid',u:'https://www.teatroreal.es/es/calendario',p:'',d:'Los Pequeños Cantores de la ORCAM en un concierto navideño para familias de El Real Junior.',s:[['2026-12-05','17:00'],['2026-12-06','12:00']]},
+{t:'¿Te suena Simon Boccanegra?',c:'esc',v:'Teatro Real',m:'Teatro Real, Plaza de Isabel II',u:'https://www.teatroreal.es/es/calendario',p:'',d:'Introducción para familias a la ópera de Verdi, de El Real Junior.',s:[['2026-12-13','11:00'],['2026-12-13','13:00']]},
+{t:'Concierto de Navidad del Proyecto Social de la ORCAM',c:'clas',v:'Centro Cultural Paco Rabal',m:'Centro Cultural Paco Rabal, Puente de Vallecas',u:'https://fundacionorcam.org/programacion',p:'Gratis o bajo coste',d:'Las agrupaciones del proyecto social de la Orquesta y Coro de la Comunidad de Madrid.',s:[['2026-12-16','']]},
+{t:'Falla imaginado: Moisés P. Sánchez, Ana María Valderrama y Pablo M. Caminero',c:'clas',v:'Parroquia de Nuestra Señora del Perpetuo Socorro',m:'Parroquia Nuestra Señora del Perpetuo Socorro, Madrid',u:'https://www.navidadmadrid.com/evento/moises-p-sanchez-feat-ana-maria-valderrama-y-pablo-m-caminero-falla-imaginado',p:'',d:'Piano, violín y contrabajo reinventan a Manuel de Falla, dentro de la programación navideña del Ayuntamiento.',s:[['2026-12-17','20:00']]},
+{t:'Lucio Lupano Quartet',c:'jazz',v:'Café Central Ateneo, Calle del Prado 21',m:'Ateneo de Madrid, Calle del Prado 21',p:'21 €',d:'Cuarteto de jazz en dos pases cada noche.',u:CC,s:[['2026-12-03','20:00'],['2026-12-03','22:00']]},
+{t:'Abe Rábade Trío',c:'jazz',v:'Café Central Ateneo, Calle del Prado 21',m:'Ateneo de Madrid, Calle del Prado 21',p:'25 €',d:'El pianista gallego y su trío, uno de los nombres clave del jazz español.',u:CC,s:[['2026-12-04','20:00'],['2026-12-04','22:00'],['2026-12-05','20:00'],['2026-12-05','22:00']]},
+{t:'Francesco Zampini Trio',c:'jazz',v:'Café Central Ateneo, Calle del Prado 21',m:'Ateneo de Madrid, Calle del Prado 21',p:'',d:'Trío de jazz del guitarrista italiano afincado en Madrid.',u:CC,s:[['2026-12-06','20:00'],['2026-12-06','22:00']]},
+{t:'Javier Vercher Quartet',c:'jazz',v:'Café Central Ateneo, Calle del Prado 21',m:'Ateneo de Madrid, Calle del Prado 21',p:'',d:'El saxofonista valenciano al frente de su cuarteto.',u:CC,s:[['2026-12-07','20:00'],['2026-12-07','22:00'],['2026-12-08','20:00'],['2026-12-08','22:00']]},
+{t:'Alba Santos & A Nossa Bossa',c:'jazz',v:'Café Central Ateneo, Calle del Prado 21',m:'Ateneo de Madrid, Calle del Prado 21',p:'',d:'Bossa nova y jazz brasileño.',u:CC,s:[['2026-12-09','20:00'],['2026-12-09','22:00'],['2026-12-10','20:00'],['2026-12-10','22:00']]},
+{t:'Javier Colina Quartet',c:'jazz',v:'Café Central Ateneo, Calle del Prado 21',m:'Ateneo de Madrid, Calle del Prado 21',p:'',d:'El gran contrabajista navarro, entre el jazz, el bolero y el flamenco.',u:CC,s:[['2026-12-11','20:00'],['2026-12-11','22:00'],['2026-12-12','20:00'],['2026-12-12','22:00']]},
+{t:'Canal Street Jazz Band',c:'jazz',v:'Café Central Ateneo, Calle del Prado 21',m:'Ateneo de Madrid, Calle del Prado 21',p:'',d:'Jazz tradicional de Nueva Orleans.',u:CC,s:[['2026-12-13','20:00'],['2026-12-13','22:00']]},
+{t:'Sweet Marta',c:'jazz',v:'Café Central Ateneo, Calle del Prado 21',m:'Ateneo de Madrid, Calle del Prado 21',p:'',d:'Voz de jazz y swing en dos pases.',u:CC,s:[['2026-12-14','20:00'],['2026-12-14','22:00'],['2026-12-15','20:00'],['2026-12-15','22:00']]},
+{t:'Natalia Calderón & Sebastián Chames Quartet',c:'jazz',v:'Café Central Ateneo, Calle del Prado 21',m:'Ateneo de Madrid, Calle del Prado 21',p:'',d:'Voz y piano al frente de un cuarteto de jazz.',u:CC,s:[['2026-12-16','20:00'],['2026-12-16','22:00'],['2026-12-17','20:00'],['2026-12-17','22:00']]},
+{t:'Inoidel González: Añoranza Pura',c:'jazz',v:'La Cátedra (auditorio del Ateneo), Calle del Prado 21',m:'Ateneo de Madrid, Calle del Prado 21',p:'',d:'El saxofonista cubano en la nueva sala grande del Café Central.',u:CC,s:[['2026-12-04','19:30']]},
+{t:'Pritt & Simón',c:'jazz',v:'La Cátedra (auditorio del Ateneo), Calle del Prado 21',m:'Ateneo de Madrid, Calle del Prado 21',p:'',d:'Sesión nocturna en La Cátedra del Café Central.',u:CC,s:[['2026-12-04','22:00']]},
+{t:'Julián Maeso Quartet',c:'jazz',v:'La Cátedra (auditorio del Ateneo), Calle del Prado 21',m:'Ateneo de Madrid, Calle del Prado 21',p:'',d:'El organista Hammond y su cuarteto de soul-jazz.',u:CC,s:[['2026-12-11','19:30']]},
+{t:'JD Allen Trio',c:'jazz',v:'La Cátedra (auditorio del Ateneo), Calle del Prado 21',m:'Ateneo de Madrid, Calle del Prado 21',p:'',d:'El saxofonista tenor neoyorquino en formato de trío.',u:CC,s:[['2026-12-11','22:00']]},
+{t:'Moonshine Wagon',c:'pop',v:'Sala Clamores',p:'',d:'Country, bluegrass y americana madrileños.',u:G('Moonshine Wagon Clamores'),s:[['2026-12-04','']]},
+{t:'City of the Sun',c:'pop',v:'Sala Copérnico',p:'',d:'Trío instrumental neoyorquino de guitarras acústicas y percusión.',u:G('City of the Sun Sala Copérnico'),s:[['2026-12-03','']]},
+{t:'Lia Kali',c:'pop',v:'La Riviera',p:'',d:'Rap, soul y R&B de la artista barcelonesa.',u:G('Lia Kali La Riviera'),s:[['2026-12-04','']]},
+{t:'La Tom Son + Ayé Orquesta',c:'pop',v:'Sala Villanos',p:'',d:'Noche de salsa y música cubana para bailar.',u:G('La Tom Son Sala Villanos'),s:[['2026-12-05','']]},
+{t:'Combichrist + XPQ-21',c:'pop',v:'Sala Nazca',p:'',d:'Aggrotech e industrial noruego.',u:G('Combichrist Sala Nazca'),s:[['2026-12-05','']]},
+{t:'Elle Coves',c:'pop',v:'Sala Siroco',p:'',d:'Pop independiente en una de las salas veteranas de Malasaña.',u:G('Elle Coves Sala Siroco'),s:[['2026-12-07','']]},
+{t:'Grecas',c:'pop',v:'Palacio Vistalegre',p:'',d:'Concierto de Grecas en Vistalegre.',u:G('Grecas Vistalegre'),s:[['2026-12-11','']]},
+{t:'Miss Caffeina',c:'pop',v:'La Riviera',p:'',d:'Pop electrónico de la banda madrileña.',u:G('Miss Caffeina La Riviera'),s:[['2026-12-12','']]},
+{t:'Serko',c:'pop',v:'Palacio Vistalegre',p:'',d:'El artista urbano en Vistalegre.',u:G('Serko Vistalegre'),s:[['2026-12-12','']]},
+{t:'Siloé',c:'pop',v:'IFEMA Madrid',p:'',d:'El grupo vallisoletano de pop-rock.',u:G('Siloé IFEMA'),s:[['2026-12-12','']]},
+{t:'Da-Cat',c:'pop',v:'Sala Clamores',p:'',d:'Concierto en la histórica sala de Chamberí.',u:G('Da-Cat Clamores'),s:[['2026-12-12','']]},
+{t:'Dark Christmas Festival',c:'pop',v:'Sala Nazca',p:'',d:'Festival navideño de música oscura: gótico, darkwave e industrial.',u:G('Dark Christmas Festival Sala Nazca'),s:[['2026-12-12','']]},
+{t:'Jay Wheeler',c:'pop',v:'Movistar Arena',p:'',d:'R&B y reguetón romántico del puertorriqueño.',u:G('Jay Wheeler Movistar Arena'),s:[['2026-12-13','']]},
+{t:'Mikel Erentxun',c:'pop',v:'Sala Galileo Galilei',p:'',d:'El ex de Duncan Dhu en formato íntimo.',u:G('Mikel Erentxun Galileo Galilei'),s:[['2026-12-15','']]},
+{t:'Sofía Coll',c:'pop',v:'Sala El Sol',p:'',d:'Pop de autora en la mítica sala de la calle Jardines.',u:G('Sofía Coll Sala El Sol'),s:[['2026-12-16','']]},
+{t:'Juan Luis Guerra',c:'pop',v:'IFEMA Madrid',p:'',d:'Merengue y bachata del gran músico dominicano.',u:G('Juan Luis Guerra IFEMA'),s:[['2026-12-16','']]},
+{t:'Álvaro de Luna',c:'pop',v:'IFEMA Madrid',p:'',d:'Pop del exintegrante de Sinsinati.',u:G('Álvaro de Luna IFEMA'),s:[['2026-12-17','']]},
+{t:'Cine Doré: Las bicicletas son para el verano',c:'cine',v:'Filmoteca Española · Cine Doré, Santa Isabel 3',m:'Cine Doré, Calle de Santa Isabel 3',p:'',d:'Jaime Chávarri, 1984. Ciclo «Guerra civil. 90 años».',u:FE,s:[['2026-12-04','17:30']]},
+{t:'Cine Doré: La dolorosa',c:'cine',v:'Filmoteca Española · Cine Doré, Santa Isabel 3',m:'Cine Doré, Calle de Santa Isabel 3',p:'',d:'Jean Grémillon, 1934. Ciclo de multiversiones en la II República.',u:FE,s:[['2026-12-04','19:00']]},
+{t:'Cine Doré: La muerte tenía un precio',c:'cine',v:'Filmoteca Española · Cine Doré, Santa Isabel 3',m:'Cine Doré, Calle de Santa Isabel 3',p:'',d:'Sergio Leone, 1965. Ciclo «Trilogía del dólar».',u:FE,s:[['2026-12-04','20:30']]},
+{t:'Cine Doré: Le Père Noël est une ordure',c:'cine',v:'Filmoteca Española · Cine Doré, Santa Isabel 3',m:'Cine Doré, Calle de Santa Isabel 3',p:'',d:'Jean-Marie Poiré, 1982. Comedia navideña francesa en Filmoteca Junior.',u:FE,s:[['2026-12-05','17:30']]},
+{t:'Cine Doré: La hora de los valientes',c:'cine',v:'Filmoteca Española · Cine Doré, Santa Isabel 3',m:'Cine Doré, Calle de Santa Isabel 3',p:'',d:'Antonio Mercero, 1998. Ciclo «Guerra civil. 90 años».',u:FE,s:[['2026-12-05','19:00']]},
+{t:'Cineteca: Mucha mierda',c:'cine',m:'Cineteca Madrid, Matadero, Paseo de la Chopera 14',v:'Cineteca Madrid (Matadero)',u:'https://www.cinetecamadrid.com/',p:'',d:'Documental de Alba Sotorra (2025) sobre la huelga de actores de 1975. Dentro de FESCIMED.',s:[['2026-12-04','19:00']]},
+{t:'Cineteca: ANIMARIO 2026',c:'cine',m:'Cineteca Madrid, Matadero, Paseo de la Chopera 14',v:'Cineteca Madrid (Matadero)',u:'https://www.cinetecamadrid.com/',p:'',d:'Festival de animación contemporánea, con Estonia como país invitado. Inauguración el 10 a las 20 h con «¡Viva Carmen!» y «Daughters of the Late Colonel».',r:{a:'2026-12-10',z:'2026-12-13',h:'Varias sesiones'}},
+{t:'Cine Estudio: Festival Versión China',c:'cine',v:'Cine Estudio del Círculo de Bellas Artes',m:'Círculo de Bellas Artes, Marqués de Casa Riera 4',u:'https://www.circulobellasartes.com/cine-estudio/',p:'5,50 €',d:'Cine chino clásico y contemporáneo: «Ashima» y «Chinatown Cha-Cha» (día 16); «A Long Shot» y «Carefree Days» (día 17).',s:[['2026-12-16',''],['2026-12-17','']]},
+{t:'Iluminación navideña',c:'fiesta',v:'Calles y plazas de toda la ciudad',m:false,u:'https://www.navidadmadrid.com/evento/iluminacion-navidena',p:'Gratis',free:1,d:'Las luces de Navidad del Ayuntamiento. Viernes, sábados y vísperas de festivo, hasta la 1 h.',r:{a:'2026-11-21',z:'2027-01-06',h:'18–24 h'}},
+{t:'Belén del Museo de San Isidro',c:'fiesta',v:'Museo de San Isidro, Plaza de San Andrés 2',m:'Museo de San Isidro, Plaza de San Andrés 2',u:'https://www.navidadmadrid.com/evento/belen-del-museo-de-san-isidro',p:'Gratis',free:1,d:'Belén municipal en el patio renacentista del museo de los Orígenes de Madrid.',r:{a:'2026-12-01',z:'2027-01-17',h:'10–20 h'}},
+{t:'Concierto de Navidad de la Banda de la Policía Municipal',c:'fiesta',v:'Teatro Auditorio Casa de Campo, Avenida Principal 9',m:'Teatro Auditorio Casa de Campo, Avenida Principal 9',u:'https://www.navidadmadrid.com/evento/banda-de-musica-de-la-policia-municipal-de-madrid',p:'Gratis',free:1,d:'Recorrido instrumental y, en la segunda parte, coros infantiles con villancicos y clásicos del cine familiar. Entrada libre hasta completar aforo.',s:[['2026-12-16','18:30']]},
+{t:'Los Distritos cantan',c:'fiesta',v:'CentroCentro, Auditorio, Plaza de Cibeles 1',m:'CentroCentro, Plaza de Cibeles 1',u:'https://www.navidadmadrid.com/evento/los-distritos-cantan',p:'Gratis con entrada',free:1,d:'Ciclo de coros de los distritos con la Federación Coral de Madrid. Entradas gratis desde el 10 de diciembre a las 12 h. No hay conciertos el 21, 24, 25, 28 y 31 de diciembre ni el 1 de enero.',r:{a:'2026-12-17',z:'2027-01-03',h:'18 y 20 h'}},
+{t:'Belén viviente de Buitrago del Lozoya',c:'fiesta',v:'Casco histórico amurallado, Buitrago del Lozoya',m:'Plaza del Belén Viviente, Buitrago del Lozoya',u:'https://belenvivientebuitrago.es/',p:'Agotado según Visit Madrid',d:'36.ª edición: 41 escenas en 1,3 km dentro de la muralla. Fiesta de Interés Turístico Regional. A unos 75 km por la A-1.',s:[['2026-12-12','18:30'],['2026-12-12','20:00'],['2026-12-13','18:30'],['2026-12-13','20:00'],['2026-12-19','18:30'],['2026-12-19','20:00'],['2026-12-20','18:30'],['2026-12-20','20:00']]},
+{t:'IV Gala Jóvenes Talentos (Orquesta y Coro RTVE)',c:'clas',v:'Teatro Monumental, Atocha 65',m:'Teatro Monumental, Calle de Atocha 65',u:'https://teatromonumental.entradas.com/webshop/webticket/shop?event=532',p:'Desde 21 €',d:'Daniela Musca dirige a jóvenes solistas: Strauss, Bruch, Chaminade, Milhaud, Ravel y más. Presenta Mario Marzo.',s:[['2026-12-11','19:30']]},
+{t:'Marc Miralta & Sara Sánchez: New York Flamenco Reunion',c:'jazz',v:'Teatro Monumental, Atocha 65',m:'Teatro Monumental, Calle de Atocha 65',u:'https://www.teatromonumental.es/eventos/marc-miralta-sara-sanchez-new-york-flamenco-reunion/',p:'Desde 19 €',d:'Jazz y flamenco con la bailaora Sara Sánchez, Perico Sambeat, Álex Conde y Pablo M. Caminero.',s:[['2026-12-11','22:00']]},
+{t:'Concierto de Navidad de la Orquesta y Coro RTVE',c:'clas',v:'Teatro Monumental, Atocha 65',m:'Teatro Monumental, Calle de Atocha 65',u:'https://teatromonumental.entradas.com/webshop/webticket/shop?event=528',p:'Desde 20 €',d:'Alexandre Bloch dirige villancicos y melodías navideñas de varios países, con el Coro de Niños de la Comunidad de Madrid.',s:[['2026-12-17','19:30']]},
+{t:'Por Callejuelas: Nacho D’Antona y Jorge Fuentes',c:'jazz',v:'Café El Despertar',m:'Café El Despertar, Madrid',u:'https://www.navidadmadrid.com/evento/por-callejuelas-con-nacho-d-antona-y-jorge-fuentes-pasion-flamenca-en-clave-de-jazz',p:'',d:'«Pasión flamenca en clave de jazz», dentro de la programación navideña del Ayuntamiento.',s:[['2026-12-17','20:30']]},
+{t:'Zambomba flamenca con Enrique Pantoja',c:'fiesta',v:'Teatro Flamenco Madrid',m:'Teatro Flamenco Madrid',u:'https://www.navidadmadrid.com/evento/zambomba-flamenca-con-enrique-pantoja',p:'',d:'Villancicos y zambomba flamenca a mediodía, en el programa de Navidad del Ayuntamiento.',s:[['2026-12-12','13:00'],['2026-12-13','13:00']]},
+{t:'Belenes: Tesoros de la Colección Basanta-Martín',c:'fiesta',v:'Centro Cultural Daoíz y Velarde',m:'Centro Cultural Daoíz y Velarde, Plaza de Daoíz y Velarde 4',u:'https://www.navidadmadrid.com/evento/tesoros-de-la-coleccion-basanta-martin',p:'',d:'Exposición de belenes de una colección privada, en un centro cultural municipal de Retiro.',r:{a:'2026-11-28',z:'2027-01-05',h:'Consulta horario'}},
+{t:'Cabalgata de Reyes',c:'fiesta',v:'Paseo de la Castellana, Recoletos y Prado hasta Cibeles',m:'Plaza de Cibeles',u:NAV,p:'Gratis',free:1,d:'El gran desfile de los Reyes Magos, organizado por el Ayuntamiento. Llega temprano para coger sitio.',s:[['2027-01-05','18:00']]}
+];
+
+const WINDOW=10, TZ='Europe/Madrid';
+const iso=d=>d.toISOString().slice(0,10);
+const todayISO=new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date());
+const base=new Date(todayISO+'T12:00:00Z');
+const days=[...Array(WINDOW+1)].map((_,i)=>{const d=new Date(base);d.setUTCDate(d.getUTCDate()+i);return iso(d)});
+const wd=s=>new Date(s+'T12:00:00Z').getUTCDay();
+const fmt=(s,o)=>new Date(s+'T12:00:00Z').toLocaleDateString(tx('loc'),{timeZone:'UTC',...o});
+
+function on(day){
+  const out=[];
+  for(const e of EV){
+    if(e.s){const hs=e.s.filter(x=>x[0]===day).map(x=>x[1]);if(hs.length)out.push({e,h:hs.filter(Boolean),ongoing:0});}
+    else if(e.r&&day>=e.r.a&&day<=e.r.z&&(!e.r.dias||e.r.dias.includes(wd(day))))out.push({e,h:[],ongoing:1});
+  }
+  return out.sort((a,b)=>a.ongoing-b.ongoing||(a.h[0]||'99').localeCompare(b.h[0]||'99'));
+}
+
+let cat='all', pick='all';
+try{cat=localStorage.getItem('agendaCat')||'all'}catch(_){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const NEXT0=$('next').textContent, FOOT0=$('foot').textContent;
+function renderHead(){
+  document.documentElement.lang=tx('hl'); document.title=tx('title'); $('h1').textContent=tx('h1');
+  $('sub').textContent=tx('from')+' '+fmt(days[0],{day:'numeric',month:'long'})+' '+tx('to')+' '+fmt(days[WINDOW],{day:'numeric',month:'long'});
+  $('next').textContent=(lang==='en'&&J&&J.proxima_en)||(J&&J.proxima)||NEXT0;
+  $('foot').textContent=(lang==='en'&&J&&J.fuentes_en)||(J&&J.fuentes)||FOOT0;
+  $('days').setAttribute('aria-label',tx('pick')); $('chips').setAttribute('aria-label',tx('filter'));
+  for(const b of $('lang').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.l===lang));
+}
+
+function count(day){return on(day).filter(x=>cat==='all'||x.e.c===cat).length}
+
+function renderDays(){
+  $('days').innerHTML=[['all',tx('all'),tx('days10'),'']].concat(days.map((d,i)=>[d,i===0?tx('today'):fmt(d,{weekday:'short'}),fmt(d,{day:'numeric'}),count(d)])).map(([k,a,b,n])=>
+    `<button class="day" data-k="${k}" aria-pressed="${pick===k}"><small>${esc(a)}</small><b>${esc(k==='all'?'★':b)}</b>${k==='all'?'':`<i>${n}</i>`}</button>`).join('');
+}
+function renderChips(){
+  $('chips').innerHTML=[['all',tx('allc')]].concat(Object.entries(CAT())).map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${cat===k}">${esc(l)}</button>`).join('');
+}
+function card({e,h,ongoing}){
+  const time=ongoing?`<div class="time">◷<small>${esc(LR(e,'h'))}</small></div>`:`<div class="time">${h.length?esc(h[0]):'—'}${h.length>1?`<small>${tx('and')} ${esc(h.slice(1).join(', '))}</small>`:''}${!h.length?`<small>${tx('tbc')}</small>`:''}</div>`;
+  const free=e.free||/libre/i.test(e.p);
+  return `<article class="ev">${time}<div><h3>${esc(L(e,'t'))}</h3><div class="meta">${esc(e.v)}${ongoing?(e.r.fin?' · '+esc(LR(e,'fin')):' · '+tx('until')+' '+esc(fmt(e.r.z,{day:'numeric',month:'short'}))):''}</div><p>${esc(L(e,'d'))}</p>
+  <div class="row"><a class="btn${free?' free':''}" href="${esc(e.u)}" target="_blank" rel="noopener">${free?tx('info'):tx('book')}</a>${e.m===false?'':`<a class="btn map" href="${esc(MAP(e.m||e.v))}" target="_blank" rel="noopener">${tx('map')}</a>`}<span class="cat">${esc(CAT()[e.c])}</span>${e.p?`<span class="price">${esc(L(e,'p'))}</span>`:''}</div></div></article>`;
+}
+function renderList(){
+  const list=(pick==='all'?days:[pick]).map((d,i)=>{
+    const items=on(d).filter(x=>cat==='all'||x.e.c===cat);
+    const isToday=d===todayISO;
+    return `<section><h2>${esc(fmt(d,{weekday:'long',day:'numeric',month:'long'}))}${isToday?`<span class="tag">${tx('today')}</span>`:''}<span class="n">${items.length}</span></h2>${items.length?items.map(card).join(''):`<div class="empty">${tx('empty')}</div>`}</section>`;
+  }).join('');
+  $('list').innerHTML=list;
+}
+function render(){renderHead();renderDays();renderChips();renderList()}
+$('lang').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.dataset.l===lang)return;lang=b.dataset.l;try{localStorage.setItem('agendaLang',lang)}catch(_){}render()});
+$('days').addEventListener('click',ev=>{const b=ev.target.closest('.day');if(!b)return;pick=b.dataset.k;render();window.scrollTo({top:0})});
+$('chips').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;cat=b.dataset.c;try{localStorage.setItem('agendaCat',cat)}catch(_){}render()});
+render();
+fetch(DATA+'?t='+Date.now(),{cache:'no-store'})
+  .then(r=>r.ok?r.json():Promise.reject(r.status))
+  .then(j=>{
+    if(!j||!Array.isArray(j.events)||!j.events.length)return;
+    if(j.cats&&typeof j.cats==='object')Object.assign(CATS,j.cats);
+    if(j.cats_en&&typeof j.cats_en==='object')Object.assign(CATS_EN,j.cats_en);
+    EV=j.events.filter(e=>e&&e.t&&CATS[e.c]&&(e.s||e.r));
+    J=j;
+    render();
+  })
+  .catch(()=>{});
+}
+</script>
+</body>
+</html>
