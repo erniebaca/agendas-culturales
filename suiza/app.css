@@ -14,7 +14,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;
 padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
-.top{display:flex;justify-content:flex-end;padding-top:12px}
+.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:12px}
 .lang{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
 .lang button{min-height:36px;min-width:50px;padding:0 10px;border:0;background:transparent;color:var(--ink);font:700 13px Figtree,sans-serif;cursor:pointer;letter-spacing:.02em}
 .lang button[aria-pressed=true]{background:var(--g);color:#fff}
@@ -59,3 +59,8 @@ section h2 .wx{flex-basis:100%;font-size:13px;font-weight:600;color:var(--mut);p
 footer{margin-top:28px;font-size:13px;color:var(--mut)}
 @media(max-width:420px){.ev{grid-template-columns:62px minmax(0,1fr)}header svg.logo{width:104px}}
 @media(prefers-reduced-motion:no-preference){.ev{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.zone button{min-width:0;padding:0 11px}
+.kidsrow{padding:8px 0 0}
+.kidsbtn{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--g);background:transparent;color:var(--gl);font:700 14px Figtree,sans-serif;cursor:pointer}
+.kidsbtn[aria-pressed=true]{background:var(--g);color:#fff}
+.kid{font-size:13px;font-weight:700;color:var(--gl);background:light-dark(#e6f2ec,#16301f);border-radius:999px;padding:3px 10px}
