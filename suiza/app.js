@@ -6,7 +6,7 @@ const WINDOW=10, TZ='Europe/Zurich';
 const CITIES={GE:{name:'Genève',lat:46.2044,lon:6.1432},VD:{name:'Lausanne',lat:46.5197,lon:6.6323},NY:{name:'Nyon',lat:46.3833,lon:6.2396}};
 /* Zonas: GE = cantón de Ginebra; LC = La Côte (distritos de Nyon y Morges); LR = Lausana, Riviera y resto de Vaud */
 /* Distancia en auto desde Nyon: cada evento usa su campo min (minutos) o, si no lo tiene, el de su pueblo */
-const BANDS={'20':{es:'Hasta 20 min',en:'Up to 20 min',fr:'Jusqu’à 20 min',max:20},'45':{es:'Hasta 45 min',en:'Up to 45 min',fr:'Jusqu’à 45 min',max:45},all:{es:'Todo',en:'All',fr:'Tout',max:1e9}};
+const BANDS={'20':{es:'Hasta 20 min',en:'Up to 20 min',fr:'Jusqu’à 20 min',max:20},'60':{es:'Hasta 1 h',en:'Up to 1 h',fr:'Jusqu’à 1 h',max:60},all:{es:'Todo',en:'All',fr:'Tout',max:1e9}};
 const TOWNS=[[/Céligny/i,12],[/Versoix/i,20],[/Pléiades|Blonay|Vevey|Tour-de-Peilz|Corseaux/i,50],[/Rochers-de-Naye|Montreux|Clarens|Veytaux|Chillon/i,55],
  [/Glacier 3000|Diablerets|Villars|Gryon|Leysin|Mosses|Lécherette/i,90],[/Évian|Evian/i,70],[/Thonon/i,60],[/Annecy/i,60],[/Yvoire/i,50],
  [/\bNyon|Prangins|Eysins|Duillier/i,5],[/\bCrans\b/i,8],[/Gland|Vich|Coinsins|Signy|Grens|Trélex|Genolier|Givrins|Begnins|Arzier|Le Muids|Gingins|Chéserex|Borex/i,12],
@@ -46,7 +46,7 @@ const fmt=(s,o)=>new Date(s+'T12:00:00Z').toLocaleDateString(tx('loc'),{timeZone
 
 let SNOW={}, EV=[], J=null, WX={GE:{},VD:{},NY:{}}, cat='all', pick='all', state='loading', band='all', kids=false;
 try{cat=localStorage.getItem('agendaCatCH')||'all';band=localStorage.getItem('agendaDistCH')||'all';kids=localStorage.getItem('agendaKidsCH')==='1'}catch(_){}
-if(!BANDS[band])band='all';
+if(band==='45')band='60';if(!BANDS[band])band='all';
 
 const SHIELDS=`<svg class="logo" viewBox="0 0 280 124" role="img" aria-label="">
 <defs><path id="sh" d="M4 4H96V58C96 88 72 108 50 120C28 108 4 88 4 58Z"/>
@@ -111,7 +111,7 @@ function renderHead(){
  $('days').setAttribute('aria-label',tx('pick'));$('chips').setAttribute('aria-label',tx('filter'));
  for(const b of $('lang').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.l===lang));
  $('distlbl').textContent='🚗 '+tx('fromNyon');$('zone').setAttribute('aria-label',tx('zone'));
- $('zone').innerHTML=['20','45','all'].map(z=>`<button type="button" data-z="${z}" aria-pressed="${band===z}">${esc(BANDS[z][lang])}</button>`).join('');
+ $('zone').innerHTML=['20','60','all'].map(z=>`<button type="button" data-z="${z}" aria-pressed="${band===z}">${esc(BANDS[z][lang])}</button>`).join('');
  $('kids').textContent='👧 '+tx('kids');$('kids').setAttribute('aria-pressed',String(kids));$('kids').title=tx('kidsOn');
 }
 const dayWx=()=>'NY';
