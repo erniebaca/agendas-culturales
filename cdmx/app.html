@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Agenda CDMX">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#006847">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icon-512.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Agenda cultural CDMX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festive but useful — a pocket cartelera you check every morning
+   IDEA: a printed cartelera de bolsillo
+   PICTURE: the hand-brushed flag logo; the day list is the working thing
+   COLOUR and TYPE: flag green dominant, white ground, red accent; Permanent Marker for the logo, Figtree for everything else
+   LAYOUT: logo header, day strip, filter chips, then one section per day with hanging times */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1512);--card:light-dark(#f5f7f5,#16201c);--ink:light-dark(#141a17,#eef3ef);
+--mut:light-dark(#5a6660,#9fb0a7);--line:light-dark(#e1e7e3,#26332d);
+--g:#006847;--gl:light-dark(#006847,#3fbf87);--r:#ce1126;--rl:light-dark(#ce1126,#ff5a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 48px}
+header{display:flex;align-items:center;gap:16px;padding:4px 0 6px}
+.top{display:flex;justify-content:flex-end;padding-top:12px}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{min-height:36px;min-width:52px;padding:0 12px;border:0;background:transparent;color:var(--ink);font:700 13px Figtree,sans-serif;cursor:pointer;letter-spacing:.02em}
+.lang button[aria-pressed=true]{background:var(--g);color:#fff}
+header img.logo{width:120px;height:auto;flex:none}
+header h1{font-size:clamp(26px,6vw,36px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 8px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;scroll-snap-align:start;min-width:62px;min-height:68px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;
+font:inherit;display:grid;place-items:center;padding:6px 8px;cursor:pointer;line-height:1.15}
+.day b{font-size:22px}.day small{font-size:13px;color:var(--mut)}.day i{font-style:normal;font-size:13px;color:var(--gl);font-weight:600}
+.day[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}.day[aria-pressed=true] small,.day[aria-pressed=true] i{color:#e6f4ec}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 4px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14px Figtree,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--rl);outline-offset:2px}
+section{margin-top:22px}
+section h2{position:sticky;top:0;z-index:2;background:var(--bg);margin:0;padding:10px 0 8px;font-size:20px;line-height:1.2;border-bottom:2px solid var(--g);display:flex;gap:10px;align-items:baseline}
+section h2 .tag{font-size:13px;color:#fff;background:var(--r);border-radius:6px;padding:2px 8px}
+section h2 .n{margin-left:auto;font-size:14px;color:var(--mut);font-weight:600}
+.ev{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.time{font-weight:800;font-size:18px;color:var(--gl);white-space:nowrap;line-height:1.2}
+.time small{display:block;font-weight:600;font-size:13px;color:var(--mut);white-space:normal}
+.ev h3{margin:0;font-size:17px;line-height:1.25}
+.meta{font-size:14px;color:var(--mut);margin:2px 0 6px}
+.ev p{margin:0 0 10px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--r);color:#fff;font-weight:700;text-decoration:none;font-size:15px}
+.btn.free{background:var(--g)}
+.btn.map{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.map::before{content:"";width:10px;height:10px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--rl);margin-right:8px}
+.cat{font-size:13px;font-weight:600;color:var(--gl);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.price{font-size:13px;color:var(--mut);white-space:nowrap}
+.empty{color:var(--mut);padding:20px 0}
+footer{margin-top:28px;font-size:13px;color:var(--mut)}
+@media(max-width:420px){.ev{grid-template-columns:62px minmax(0,1fr)}header img.logo{width:96px}}
+@media(prefers-reduced-motion:no-preference){.ev{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><div class="lang" id="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" aria-pressed="true">ESP</button><button type="button" data-l="en" aria-pressed="false">ENG</button></div></div>
+<header>
+  <img class="logo" src="/logo.png" alt="Agenda cultural CDMX" width="180" height="142">
+  <div>
+    <h1 id="h1">Agenda cultural de la CDMX</h1>
+    <p id="sub">Próximos 10 días</p>
+    <p id="next" style="margin:2px 0 0;font-size:13px;color:var(--gl);font-weight:600">Próxima actualización de eventos: jueves 10 de diciembre de 2026</p>
+  </div>
+</header>
+
+<nav class="days" id="days" aria-label="Elegir día"></nav>
+<div class="chips" id="chips" role="group" aria-label="Filtrar por tipo"></div>
+<main id="list"></main>
+
+<footer id="foot">
+  Eventos de las consultas del 5 de diciembre de 2026 (prensa, Música UNAM, Filmoteca UNAM, Cine Tonalá, Zinco Jazz Club y Parker &amp; Lenox). La lista avanza sola: cada día desaparecen los eventos pasados y se muestran los 10 días siguientes. Confirma horario y precio en la boletera antes de comprar.
+</footer>
+</div>
+
+<script>
+{
+const TM=q=>'https://www.ticketmaster.com.mx/search?q='+encodeURIComponent(q);
+const MAP=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+', Ciudad de México');
+const ZN='https://zincojazz.com/', PL='https://parkerandlenox.com/cartelera';
+const MUS='https://musica.unam.mx/calendario', FIL='https://www.filmoteca.unam.mx/filmoteca-unam/programacion/';
+const CATS={pop:'Conciertos',jazz:'Jazz',clas:'Clásica',unam:'UNAM',cine:'Cine',esc:'Danza y teatro',expo:'Expos y ferias'};
+const CATS_EN={pop:'Concerts',jazz:'Jazz',clas:'Classical',unam:'UNAM',cine:'Film',esc:'Dance & theatre',expo:'Exhibitions & fairs'};
+const TX={es:{h1:'Agenda cultural de la CDMX',title:'Agenda cultural CDMX',all:'Todo',days10:'10 días',today:'Hoy',allc:'Todos',and:'y',tbc:'hora por confirmar',until:'hasta el',book:'Reservar',info:'Ver información',map:'Mapa',empty:'Nada de esta categoría este día.',from:'Del',to:'al',pick:'Elegir día',filter:'Filtrar por tipo',loc:'es-MX',hl:'es'},
+en:{h1:'Mexico City Cultural Agenda',title:'Mexico City Cultural Agenda',all:'All',days10:'10 days',today:'Today',allc:'All',and:'and',tbc:'time TBC',until:'until',book:'Book',info:'More info',map:'Map',empty:'Nothing in this category on this day.',from:'From',to:'to',pick:'Choose a day',filter:'Filter by type',loc:'en-US',hl:'en'}};
+let lang='es';
+try{lang=localStorage.getItem('agendaLang')||((navigator.language||'').toLowerCase().startsWith('en')?'en':'es')}catch(_){}
+const tx=k=>TX[lang][k], CAT=()=>lang==='en'?CATS_EN:CATS;
+const L=(e,k)=>lang==='en'&&e.en&&e.en[k]?e.en[k]:e[k];
+const LR=(e,k)=>lang==='en'&&e.en&&e.en[k]?e.en[k]:e.r[k];
+let J=null;
+// Los eventos se leen de data/cdmx.json en GitHub (lo actualiza la tarea semanal).
+// La lista EV de abajo es solo un respaldo por si GitHub no responde.
+const DATA='https://raw.githubusercontent.com/erniebaca/agendas-culturales/main/data/cdmx.json';
+// s: sesiones [fecha, hora] · r: rango {a,z,dias(0=dom),h}
+let EV=[
+{t:'Gustavo Cortiñas Quartet',c:'jazz',v:'Zinco Jazz Club, Motolinía 20, Centro',m:'Zinco Jazz Club, Motolinía 20',p:'',d:'Jazz contemporáneo con su cuarteto.',u:ZN,s:[['2026-12-05','21:00']]},
+{t:'Miki Yamanaka Trío feat. Jimmy MacBride',c:'jazz',v:'Zinco Jazz Club, Motolinía 20, Centro',m:'Zinco Jazz Club, Motolinía 20',p:'',d:'La pianista japonesa de la escena de Nueva York, en trío con el baterista Jimmy MacBride.',u:ZN,s:[['2026-12-06','21:00']]},
+{t:'Zinco House Band: Stevie Wonder',c:'jazz',v:'Zinco Jazz Club, Motolinía 20, Centro',m:'Zinco Jazz Club, Motolinía 20',p:'',d:'La banda de la casa toca la música de Stevie Wonder.',u:ZN,s:[['2026-12-09','21:00']]},
+{t:'Los Señores Blues Band',c:'jazz',v:'Zinco Jazz Club, Motolinía 20, Centro',m:'Zinco Jazz Club, Motolinía 20',p:'',d:'Noche de blues en el Zinco.',u:ZN,s:[['2026-12-10','21:00']]},
+{t:'Adrien Brandeis Trío',c:'jazz',v:'Zinco Jazz Club, Motolinía 20, Centro',m:'Zinco Jazz Club, Motolinía 20',p:'$300',d:'Latin jazz del pianista francés y su trío.',u:ZN,s:[['2026-12-11','21:00']]},
+{t:'Wayne Tucker Trío',c:'jazz',v:'Zinco Jazz Club, Motolinía 20, Centro',m:'Zinco Jazz Club, Motolinía 20',p:'',d:'El trompetista y cantante de la escena neoyorquina, en trío.',u:ZN,s:[['2026-12-12','21:00']]},
+{t:'The Mexico City Experiment',c:'jazz',v:'Parker & Lenox, Gral. Prim 100, Juárez',m:'Parker & Lenox, General Prim 100, Juárez',p:'$240',d:'Concierto en el salón Parker.',u:PL,s:[['2026-12-05','']]},
+{t:'Carlos Pocz',c:'jazz',v:'Lenox (Parker & Lenox), Juárez',m:'Parker & Lenox, General Prim 100, Juárez',p:'Entrada libre',d:'Set en vivo en el bar Lenox, sin cover.',u:PL,free:1,s:[['2026-12-05','']]},
+{t:'Mezcal Latín Jazz',c:'jazz',v:'Parker & Lenox, Gral. Prim 100, Juárez',m:'Parker & Lenox, General Prim 100, Juárez',p:'Gratis con registro',d:'Latin jazz en el salón Parker.',u:PL,free:1,s:[['2026-12-08','']]},
+{t:'Croquis en la arena',c:'jazz',v:'Parker & Lenox, Gral. Prim 100, Juárez',m:'Parker & Lenox, General Prim 100, Juárez',p:'$150',d:'Concierto en el salón Parker.',u:PL,s:[['2026-12-09','']]},
+{t:'Diidxajazz Cuarteto',c:'jazz',v:'Parker & Lenox, Gral. Prim 100, Juárez',m:'Parker & Lenox, General Prim 100, Juárez',p:'$200',d:'Cuarteto de jazz en el salón Parker.',u:PL,s:[['2026-12-10','']]},
+{t:'Moenia',c:'pop',v:'La Maraka',p:'',d:'Synthpop mexicano de los noventa en un foro cercano.',u:TM('Moenia La Maraka'),s:[['2026-12-15','']]},
+{t:'Bruno Mars — The Romantic Tour',c:'pop',v:'Estadio GNP Seguros',p:'',d:'Funk, soul y pop en una de las giras más esperadas del año.',u:TM('Bruno Mars'),s:[['2026-12-07',''],['2026-12-08',''],['2026-12-11','']]},
+{t:'Clara y el Cascanueces',c:'unam',v:'Sala Miguel Covarrubias, CCU',p:'$150',d:'Versión del Taller Coreográfico de la UNAM, dirigida por Irina Marcano. Ideal para ir en familia.',u:'https://danza.unam.mx/',s:[['2026-12-05','19:00'],['2026-12-06','12:30']]},
+{t:'El Cascanueces ¡gratis!',c:'esc',v:'Teatro Raúl Flores Canelo, CENART',p:'Entrada libre',d:'Funciones gratuitas del ballet navideño con estudiantes del INBAL; sin boleto previo.',u:'https://www.cenart.gob.mx/',free:1,s:[['2026-12-05','13:00'],['2026-12-06','13:00'],['2026-12-10','19:00'],['2026-12-11','19:00'],['2026-12-13','13:00']]},
+{t:'El Cascanueces: Una Navidad Mexicana',c:'esc',v:'Teatro de la Ciudad Esperanza Iris',p:'$350 – $550',d:'Arte Mi Amor Ballet lleva el clásico navideño a un ambiente mexicano.',u:'https://www.google.com/search?q='+encodeURIComponent('El Cascanueces Una Navidad Mexicana Teatro de la Ciudad 2026'),s:[['2026-12-05','13:00'],['2026-12-05','18:00'],['2026-12-06','13:00'],['2026-12-06','18:00']]},
+{t:'Caifanes',c:'pop',v:'Palacio de los Deportes',p:'',d:'Tres noches de rock mexicano con escenario en 360 grados.',u:TM('Caifanes Palacio de los Deportes'),s:[['2026-12-05',''],['2026-12-06','']]},
+{t:'OFUNAM 90 años: Novena de Beethoven',c:'unam',v:'Sala Nezahualcóyotl, CU',p:'$300 – $500',d:'Dirige Iván López Reynoso; el programa abre con la sinfonía Fiestas de Héctor Quintanar. Charla previa el sábado a las 19:00.',u:MUS,s:[['2026-12-05','20:00'],['2026-12-06','12:00']]},
+{t:'Aires nómadas — Trío d’Argent',c:'unam',v:'Sala Carlos Chávez, CCU',p:'$100',d:'Música actual de cámara en una de las salas más íntimas de CU.',u:MUS,s:[['2026-12-05','18:00']]},
+{t:'Filarmónica de la Ciudad de México: Navidad',c:'clas',v:'Sala Silvestre Revueltas',p:'Desde $212',d:'Programa navideño dirigido por Enrique Patrón de Rueda.',u:TM('Orquesta Filarmónica de la Ciudad de México'),s:[['2026-12-05','18:00'],['2026-12-06','12:30']]},
+{t:'Bronco',c:'pop',v:'Arena Ciudad de México',p:'',d:'Los gigantes de la música grupera regiomontana.',u:TM('Bronco Arena CDMX'),s:[['2026-12-05','']]},
+{t:'Natalia Lacunza',c:'pop',v:'Auditorio BB',p:'',d:'Pop alternativo e intimista de la cantautora navarra.',u:TM('Natalia Lacunza'),s:[['2026-12-05','']]},
+{t:'Knotfest México',c:'pop',v:'Estadio Fray Nano',p:'',d:'El festival de metal creado por Slipknot.',u:TM('Knotfest México'),s:[['2026-12-05','']]},
+{t:'Weihnachtsmarkt',c:'expo',v:'Goethe-Institut, Roma Norte',p:'',d:'Mercado navideño alemán: puestos, comida y bebida de temporada.',u:'https://www.goethe.de/mexiko',s:[['2026-12-05','']]},
+{t:'Café y Chocolate Fest Navideño',c:'expo',v:'Palacio de la Autonomía, Centro',p:'',d:'Feria de productores de café y chocolate con ambiente navideño.',u:'https://www.google.com/search?q='+encodeURIComponent('Café y Chocolate Fest Navideño 2026 Palacio de la Autonomía'),s:[['2026-12-05',''],['2026-12-06','']]},
+{t:'Michiposada Miau Fest',c:'expo',v:'Huerto Roma Verde, Roma Sur',p:'Entrada libre (donativo en especie)',d:'Feria navideña dedicada a los gatos, con venta y adopciones.',u:'https://www.timeoutmexico.mx/ciudad-de-mexico/mascotas/michiposada-miau-fest-navidad-cdmx-cuando-es',free:1,s:[['2026-12-05','11:00'],['2026-12-06','11:00']]},
+{t:'Las corrientes',c:'cine',v:'Cinematógrafo del Chopo',p:'',d:'Milagros Mumenthaler (Suiza–Argentina, 105 min). 80 Muestra Internacional de Cine.',u:FIL,s:[['2026-12-05','16:30'],['2026-12-05','18:30']]},
+{t:'Último turno (Heldin)',c:'cine',v:'Cinematógrafo del Chopo',p:'',d:'Petra Volpe (Suiza–Alemania, 92 min). 80 Muestra Internacional de Cine.',u:FIL,s:[['2026-12-06','16:30'],['2026-12-06','18:30']]},
+{t:'Tres amigas (Trois amies)',c:'cine',v:'Cinematógrafo del Chopo',p:'',d:'Emmanuel Mouret (Francia, 118 min). 80 Muestra Internacional de Cine.',u:FIL,s:[['2026-12-07','12:00'],['2026-12-07','16:00'],['2026-12-07','18:30']]},
+{t:'El hombre más solitario de la ciudad',c:'cine',v:'Sala Julio Bracho, CCU · Cinematógrafo del Chopo',p:'',d:'Tizza Covi y Rainer Frimmel (Austria, 86 min). 80 Muestra Internacional de Cine. El 8 de dic. en el Chopo.',u:FIL,s:[['2026-12-05','12:30'],['2026-12-05','16:30'],['2026-12-05','18:30'],['2026-12-08','12:30'],['2026-12-08','16:30'],['2026-12-08','18:30']]},
+{t:'NAZA',c:'cine',v:'Sala José Revueltas, CCU',p:'',d:'Documental de Yuval Abraham y Rachel Szor (77 min) con testimonios sobre la guerra en Gaza.',u:FIL,s:[['2026-12-05','16:30'],['2026-12-06','18:30'],['2026-12-10','18:30']]},
+{t:'El sentido de la vida (Soudain)',c:'cine',v:'Sala Julio Bracho, CCU · Cinematógrafo del Chopo',p:'',d:'Lo nuevo de Ryūsuke Hamaguchi, 196 min. 80 Muestra Internacional de Cine. El 9 de dic. en el Chopo.',u:FIL,s:[['2026-12-06','11:00'],['2026-12-06','17:00'],['2026-12-09','12:00'],['2026-12-09','17:00']]},
+{t:'Sonidos milenarios de América',c:'unam',v:'Anfiteatro Simón Bolívar, Centro',p:'$100',d:'Orquesta argentina de instrumentos autóctonos, máscaras y tecnología, del Río Bravo a la Patagonia.',u:MUS,s:[['2026-12-06','12:00']]},
+{t:'OJUEM: Programa 4',c:'unam',v:'Anfiteatro Simón Bolívar, Centro',p:'',d:'Orquesta Juvenil Universitaria Eduardo Mata con Jon Gustely (corno) y Enrique Guzmán (tenor). Charla previa a las 16:15.',u:MUS,s:[['2026-12-06','17:00']]},
+{t:'Navidad nuestra — Programa Coral Universitario',c:'unam',v:'Sala Nezahualcóyotl, CU',p:'',d:'Coros universitarios y Ensamble Viento y Madera en un programa navideño.',u:MUS,s:[['2026-12-06','18:00']]},
+{t:'Jesse & Joy',c:'pop',v:'Auditorio Nacional',p:'',d:'Concierto con Joy Huerta al frente.',u:TM('Jesse & Joy Auditorio Nacional'),s:[['2026-12-06','']]},
+{t:'Gala de Concertistas',c:'clas',v:'Palacio de Bellas Artes',p:'',d:'Tercera gala de concertistas de la Coordinación Nacional de Música y Ópera.',u:'https://inba.gob.mx/',s:[['2026-12-06','']]},
+{t:'Atarashii Gakko!',c:'pop',v:'Velódromo Olímpico',p:'',d:'El cuarteto japonés de J-pop con uniforme escolar y coreografías salvajes.',u:TM('Atarashii Gakko'),s:[['2026-12-08','']]},
+{t:'Tony Vega y Adolescent’s Orquesta',c:'pop',v:'La Maraka',p:'',d:'Dos noches de salsa romántica.',u:TM('Tony Vega La Maraka'),s:[['2026-12-08',''],['2026-12-09','']]},
+{t:'Tarja',c:'pop',v:'Auditorio BB',p:'',d:'La voz original de Nightwish, metal sinfónico.',u:TM('Tarja'),s:[['2026-12-09','']]},
+{t:'Light Pillar',c:'cine',v:'Sala Julio Bracho, CCU · Cinematógrafo del Chopo',p:'',d:'Xu Zao (China, 90 min). 80 Muestra Internacional de Cine. El 10 de dic. en el Chopo.',u:FIL,s:[['2026-12-09','16:30'],['2026-12-09','18:30'],['2026-12-10','12:00'],['2026-12-10','16:45']]},
+{t:'Aterciopelados',c:'pop',v:'Teatro Metropólitan',p:'',d:'Rock alternativo colombiano de Andrea Echeverri y Héctor Buitrago.',u:TM('Aterciopelados'),s:[['2026-12-10','']]},
+{t:'María José',c:'pop',v:'Auditorio Nacional',p:'',d:'Dos noches de pop con la exintegrante de Kabah.',u:TM('María José Auditorio Nacional'),s:[['2026-12-10',''],['2026-12-11','']]},
+{t:'Anahuacalli Sinfónico',c:'clas',v:'Museo Diego Rivera Anahuacalli',p:'Gratis con registro (cupo limitado)',d:'Concierto sinfónico en la explanada del museo-templo de Diego Rivera.',u:'https://www.google.com/search?q='+encodeURIComponent('Anahuacalli Sinfónico diciembre 2026 registro'),free:1,s:[['2026-12-10','']]},
+{t:'Misa criolla — Programa Coral Universitario',c:'unam',v:'Anfiteatro Simón Bolívar, Centro',p:'',d:'La obra de Ariel Ramírez con los coros de la UNAM, Ensamble Viento y Madera y el tenor Alan Pingarrón.',u:MUS,s:[['2026-12-10','18:00']]},
+{t:'Lux in tenebris — Academia de Música Antigua',c:'unam',v:'Sala Nezahualcóyotl · Estudio A del IMER · Anfiteatro Simón Bolívar',p:'',d:'Música antigua para el Adviento. Jueves en la Neza, viernes en el Estudio A del IMER y domingo en el Anfiteatro Simón Bolívar.',u:MUS,s:[['2026-12-10','20:00'],['2026-12-11','20:00'],['2026-12-13','12:00']]},
+{t:'El deshielo',c:'cine',v:'Sala Julio Bracho, CCU · Cinematógrafo del Chopo',p:'',d:'Manuela Martelli (Chile–España–México–EUA, 108 min). El 11 de dic. en el Chopo.',u:FIL,s:[['2026-12-10','16:30'],['2026-12-10','18:30'],['2026-12-11','12:30'],['2026-12-11','16:30'],['2026-12-11','18:30']]},
+{t:'Ed Sheeran',c:'pop',v:'Estadio Ciudad de los Deportes',p:'',d:'Loop Tour. Algunas carteleras anuncian también el 12; confírmalo en la boletera.',u:TM('Ed Sheeran'),s:[['2026-12-11','']]},
+{t:'Gorillaz — The Mountain Tour',c:'pop',v:'Palacio de los Deportes',p:'Agotado',d:'La banda virtual de Damon Albarn con su nuevo espectáculo.',u:TM('Gorillaz'),s:[['2026-12-11','']]},
+{t:'Oscar D’León',c:'pop',v:'Arena Ciudad de México',p:'',d:'El Sonero del Mundo y su orquesta.',u:TM('Oscar D\'León Arena CDMX'),s:[['2026-12-11','']]},
+{t:'Navidad con la OFUNAM',c:'unam',v:'Sala Nezahualcóyotl, CU',p:'',d:'Concierto navideño de los 90 años de la Filarmónica de la UNAM, dirige Iván López Reynoso.',u:MUS,s:[['2026-12-11','20:00'],['2026-12-13','12:00']]},
+{t:'Festival de Música de Cámara con Arpa: clausura',c:'unam',v:'Sala Carlos Chávez, CCU',p:'',d:'Arpistas de Argentina, Brasil y México cierran el primer festival.',u:MUS,s:[['2026-12-11','18:00']]},
+{t:'Concierto navideño de la OSN',c:'clas',v:'Palacio de Bellas Artes',p:'$120 – $300',d:'La tradicional Navidad sinfónica con el Coro de Madrigalistas, dirige Ludwig Carrasco.',u:TM('Concierto Navideño Bellas Artes'),s:[['2026-12-11','20:00'],['2026-12-13','12:15']]},
+{t:'La Gran Posada Mexicana',c:'esc',v:'Teatro de la Ciudad Esperanza Iris',p:'',d:'Espectáculo navideño con Rosy Arango.',u:'https://www.google.com/search?q='+encodeURIComponent('La Gran Posada Mexicana Rosy Arango Teatro de la Ciudad 2026'),s:[['2026-12-11','']]},
+{t:'Silvana Estrada',c:'pop',v:'Auditorio Nacional',p:'',d:'Cierre de la gira Vendrán suaves lluvias.',u:'https://www.eticket.mx/',s:[['2026-12-12','20:30'],['2026-12-13','']]},
+{t:'Los Bukis — La Despedida',c:'pop',v:'Estadio GNP Seguros',p:'',d:'La gira de despedida de Marco Antonio Solís y Los Bukis.',u:TM('Los Bukis'),s:[['2026-12-12','']]},
+{t:'BABYMETAL',c:'pop',v:'Estadio Fray Nano',p:'',d:'Kawaii metal japonés.',u:TM('BABYMETAL'),s:[['2026-12-12','']]},
+{t:'Ciudad es Juventudes 2026',c:'pop',v:'Monumento a la Revolución',p:'Entrada libre',d:'Festival gratuito al aire libre; horarios por artista aún sin publicar.',u:'https://www.google.com/search?q='+encodeURIComponent('Ciudad es Juventudes 2026 Monumento a la Revolución'),free:1,s:[['2026-12-13','11:00']]},
+{t:'Orquesta Master Show: Los reyes del sabor',c:'pop',v:'Helipuerto, Complejo Cultural Los Pinos',m:'Complejo Cultural Los Pinos',p:'Entrada libre',d:'Concierto bailable gratuito al aire libre.',u:'https://www.google.com/search?q='+encodeURIComponent('Orquesta Master Show Los reyes del sabor Los Pinos'),free:1,s:[['2026-12-13','16:00']]},
+{t:'OJUEM: Concierto navideño',c:'unam',v:'Sala Nezahualcóyotl, CU',p:'',d:'La Orquesta Juvenil Universitaria Eduardo Mata cierra su temporada.',u:MUS,s:[['2026-12-13','18:00']]},
+{t:'Disney Worlds Collide Concert Tour',c:'pop',v:'Arena Ciudad de México',p:'',d:'Concierto con música de películas de Disney. Para ir en familia.',u:TM('Disney Worlds Collide'),s:[['2026-12-13','']]},
+{t:'Los Van Van',c:'pop',v:'La Maraka',p:'',d:'La orquesta de timba más famosa de Cuba.',u:TM('Los Van Van'),s:[['2026-12-14','']]},
+{t:'Concierto navideño de la UDLAP',c:'clas',v:'Catedral Metropolitana',p:'Entrada libre (cupo limitado)',d:'Concierto sinfónico y coral en la Catedral.',u:'https://www.google.com/search?q='+encodeURIComponent('concierto navideño UDLAP Catedral Metropolitana 2026'),free:1,s:[['2026-12-14','19:00']]},
+{t:'CLUBZ — Texturas en vivo',c:'pop',v:'Lunario del Auditorio Nacional',p:'',d:'Synthpop regiomontano.',u:TM('CLUBZ Lunario'),s:[['2026-12-15','']]},
+{t:'Edgar Oceransky',c:'pop',v:'El Cantoral',p:'',d:'Trova y canción de autor.',u:TM('Edgar Oceransky'),s:[['2026-12-15','']]},
+{t:'Cirque du Soleil: ECHO',c:'esc',v:'Gran Carpa Santa Fe',p:'',d:'El espectáculo de acrobacia más reciente del Cirque du Soleil.',u:TM('Cirque du Soleil ECHO'),r:{a:'2026-11-30',z:'2026-12-16',h:'Varias funciones'}},
+{t:'Exposición de Piñatas',c:'expo',v:'Museo de Arte Popular, Centro',p:'$60 · gratis domingo',d:'Piñatas artesanales de todo el país, la exposición navideña del MAP.',u:'https://www.map.cdmx.gob.mx/',free:0,r:{a:'2026-11-30',z:'2026-12-13',dias:[0,2,3,4,5,6],h:'10:00–18:00'}},
+{t:'Radiohead: Kid A Mnesia',c:'expo',v:'La Maravilla Studios',p:'',d:'Motion Picture House: experiencia inmersiva con el universo visual de Kid A y Amnesiac.',u:TM('Kid A Mnesia'),r:{a:'2026-11-30',z:'2026-12-27',h:'Consulta horarios'}},
+{t:'Bienal Internacional de Caricatura',c:'unam',v:'Centro Cultural Universitario Tlatelolco',p:'$40 · gratis domingo',d:'Caricatura y humor gráfico de autores de todo el mundo.',u:'https://tlatelolco.unam.mx/',r:{a:'2026-11-30',z:'2027-01-30',dias:[0,3,4,5,6],h:'Desde 11:00'}},
+{t:'Cartelera del Cine Tonalá',c:'cine',v:'Tonalá 261, Roma Sur',m:'Cine Tonalá, Tonalá 261, Roma Sur',p:'',d:'Cine de autor con bar y terraza. En cartelera: Puedes verlo todo, La psicópata (Victorian Psycho), El Noa Noa, Cobarde, Hombres íntegros, Josephine y La eterna adolescente.',u:'https://www.cinetonala.mx/',r:{a:'2026-11-30',z:'2026-12-31',dias:[0,2,3,4,5,6],h:'Taquilla 13:00–20:30'}},
+{t:'Kalimba',c:'pop',v:'La Maraka',p:'',d:'Pop y R&B del exintegrante de OV7.',u:TM('Kalimba La Maraka'),s:[['2026-12-05','']]},
+{t:'Insulini y Los Espantasuegras',c:'pop',v:'Lunario del Auditorio Nacional',p:'',d:'Concierto en el Lunario.',u:TM('Insulini Lunario'),s:[['2026-12-06','']]},
+{t:'Filarmónica Juvenil de la CDMX: concierto navideño',c:'clas',v:'Sala Silvestre Revueltas, Ollin Yoliztli',p:'Entrada libre',d:'Con los coros Gabriel Saldívar y Kokone.',u:'https://www.google.com/search?q='+encodeURIComponent('Filarmónica Juvenil de la Ciudad de México concierto navideño Sala Silvestre Revueltas 2026'),free:1,s:[['2026-12-07','19:00']]},
+{t:'Haute & Freddy',c:'pop',v:'Foro Indie Rocks!, Roma Norte',p:'',d:'El dúo de pop alternativo de Los Ángeles, dos noches.',u:TM('Haute & Freddy'),s:[['2026-12-09',''],['2026-12-10','']]},
+{t:'Villancicos: Una fábula navideña',c:'clas',v:'Foro Cultural San Simón',p:'',d:'Programa de villancicos para la temporada.',u:'https://www.google.com/search?q='+encodeURIComponent('Villancicos Una fábula Navideña Foro Cultural San Simón 2026'),s:[['2026-12-10','18:00']]},
+{t:'Francisco Céspedes',c:'pop',v:'La Maraka',p:'',d:'Boleros y baladas del cantautor cubano.',u:TM('Francisco Céspedes La Maraka'),s:[['2026-12-11','']]},
+{t:'Miss Voltaghe',c:'jazz',v:'Lenox (Parker & Lenox), Juárez',m:'Parker & Lenox, General Prim 100, Juárez',p:'Entrada libre',d:'Música en vivo en el bar Lenox, sin cover.',u:PL,free:1,s:[['2026-12-11','']]},
+{t:'Wayne Tucker and The Bad Mothas',c:'jazz',v:'Parker & Lenox, Gral. Prim 100, Juárez',m:'Parker & Lenox, General Prim 100, Juárez',p:'Agotado (lista de espera)',d:'El trompetista neoyorquino con su banda, en el salón Parker.',u:PL,s:[['2026-12-11','']]},
+{t:'F-Mack canta James Brown',c:'jazz',v:'Parker & Lenox, Gral. Prim 100, Juárez',m:'Parker & Lenox, General Prim 100, Juárez',p:'$240',d:'Funk y soul con el repertorio del Padrino del Soul.',u:PL,s:[['2026-12-12','']]},
+{t:'Moomba',c:'jazz',v:'Lenox (Parker & Lenox), Juárez',m:'Parker & Lenox, General Prim 100, Juárez',p:'Entrada libre',d:'Música en vivo en el bar Lenox, sin cover.',u:PL,free:1,s:[['2026-12-12','']]},
+{t:'Los Terrícolas',c:'pop',v:'La Maraka',p:'',d:'Baladas románticas de la agrupación venezolana.',u:TM('Los Terrícolas La Maraka'),s:[['2026-12-12','']]},
+{t:'Los Panchos',c:'pop',v:'La Maraka',p:'',d:'Boleros clásicos del legendario trío.',u:TM('Los Panchos La Maraka'),s:[['2026-12-13','']]},
+{t:'San Venus',c:'pop',v:'Lunario del Auditorio Nacional',p:'',d:'Concierto en el Lunario.',u:TM('San Venus Lunario'),s:[['2026-12-13','']]},
+{t:'Carolina Mercado 4tet',c:'jazz',v:'Parker & Lenox, Gral. Prim 100, Juárez',m:'Parker & Lenox, General Prim 100, Juárez',p:'Gratis con registro',d:'La jam de los martes con el cuarteto de Carolina Mercado.',u:PL,free:1,s:[['2026-12-15','']]},
+{t:'Maná',c:'pop',v:'Estadio GNP Seguros',p:'',d:'Dos noches de rock en español con la banda tapatía.',u:TM('Maná Estadio GNP'),s:[['2026-12-16',''],['2026-12-17','']]},
+{t:'Camila — Adiós World Tour',c:'pop',v:'Arena Ciudad de México',p:'',d:'La gira de despedida del trío de pop romántico.',u:TM('Camila Arena CDMX'),s:[['2026-12-16','']]},
+{t:'Paulina Goto',c:'pop',v:'Lunario del Auditorio Nacional',p:'',d:'Pop de la cantante y actriz mexicana.',u:TM('Paulina Goto Lunario'),s:[['2026-12-16','']]},
+{t:'Tributo a Mac Miller — Yanko Téllez y Zinco House Band',c:'jazz',v:'Zinco Jazz Club, Motolinía 20, Centro',m:'Zinco Jazz Club, Motolinía 20',p:'',d:'La música de Mac Miller en clave de jazz.',u:ZN,s:[['2026-12-16','21:00']]},
+{t:'Jacob Wick Quartet: I’ll make you coffee while you still sleep',c:'jazz',v:'Parker & Lenox, Gral. Prim 100, Juárez',m:'Parker & Lenox, General Prim 100, Juárez',p:'$150',d:'Jazz contemporáneo en el salón Parker.',u:PL,s:[['2026-12-16','']]},
+{t:'The Mattiya Proyect',c:'jazz',v:'Parker & Lenox, Gral. Prim 100, Juárez',m:'Parker & Lenox, General Prim 100, Juárez',p:'$200',d:'Hip hop, R&B y neo soul en vivo.',u:PL,s:[['2026-12-17','']]},
+{t:'Kaia Lana',c:'pop',v:'Lunario del Auditorio Nacional',p:'',d:'Concierto en el Lunario.',u:TM('Kaia Lana Lunario'),s:[['2026-12-17','']]},
+{t:'Maelo Ruiz y Willie González',c:'pop',v:'La Maraka',p:'',d:'Noche de salsa romántica con dos voces puertorriqueñas.',u:TM('Maelo Ruiz Willie González La Maraka'),s:[['2026-12-17','']]},
+{t:'Navidades en México — Ballet Folklórico de Amalia Hernández',c:'esc',v:'Castillo de Chapultepec',p:'',d:'Espectáculo navideño del Ballet Folklórico de México.',u:TM('Navidades en México Ballet Folklórico'),r:{a:'2026-12-17',z:'2026-12-27',h:'Consulta horarios'}},
+{t:'El Cascanueces — Compañía Nacional de Danza',c:'esc',v:'Auditorio Nacional',p:'$441 – $2,520',d:'25 años del clásico navideño en el Auditorio, con 240 artistas en escena. Más funciones el 20, 22 y 23.',u:'https://www.ticketmaster.com.mx/el-cascanueces-auditorio-nacional-boletos/artist/1663513',s:[['2026-12-18','19:30'],['2026-12-19','12:00'],['2026-12-19','18:00']]},
+{t:'El Cascanueces — Escuela de Danza Clásica Ollin Yoliztli',c:'esc',v:'Teatro de la Ciudad Esperanza Iris',p:'$220',d:'Los alumnos de la escuela de ballet de la Ciudad bailan el clásico de Chaikovski.',u:TM('El Cascanueces Teatro de la Ciudad'),s:[['2026-12-18','20:00'],['2026-12-19','13:00'],['2026-12-19','19:00']]},
+{t:'El Cascanueces con orquesta en vivo',c:'esc',v:'Auditorio Fra Angelico, CUC, Copilco',m:'Auditorio Fra Angelico, Odontología 35, Copilco',p:'$450 – $500',d:'Filarmónica de las Artes en el foso; la primera bailarina Blanca Ríos baila el 10, 11 y 13 de diciembre.',u:'https://www.google.com/search?q='+encodeURIComponent('El Cascanueces Filarmónica de las Artes Fra Angelico boletópolis'),r:{a:'2026-12-05',z:'2027-01-10',h:'Consulta horarios'}},
+{t:'El Cascanueces — Ballet Ensamble de México',c:'esc',v:'Sala Julián Carrillo, Radio UNAM · Teatro Varsovia',m:'Radio UNAM, Adolfo Prieto 133, Del Valle',p:'Gratis el 5 · $308 en el Varsovia',d:'El sábado 5, función gratuita (160 boletos desde las 10:30). El 16 y 19, en el Teatro Varsovia (Juárez).',u:'https://www.chilango.com/que-hacer/arte-y-cultura/el-cascanueces-2026-donde-ver-funciones-2026-cdmx/',s:[['2026-12-05','11:00'],['2026-12-16',''],['2026-12-19','']]},
+{t:'Orquesta Sinfónica Juvenil Ollin Yoliztli: concierto navideño',c:'clas',v:'Casa de la Cultura de Santa María la Ribera',p:'Entrada libre',d:'Concierto gratuito de temporada de las orquestas juveniles de la Ciudad.',u:'https://www.posta.com.mx/cdmx/conciertos-navidenos-en-cdmx-2026-desde-120-pesos-en-bellas-artes-la-unam-y-mas-sedes/vl2284808',free:1,s:[['2026-12-15','17:00']]},
+{t:'Candlelight: Clásicos de Navidad',c:'clas',v:'El Cantoral, Xoco',p:'',d:'Villancicos y clásicos navideños a la luz de las velas.',u:'https://www.google.com/search?q='+encodeURIComponent('Candlelight Clásicos de Navidad El Cantoral 2026'),s:[['2026-12-18','']]},
+{t:'Concierto Navideño — Renacimiento, Coros y Orquesta',c:'clas',v:'Catedral Metropolitana',p:'',d:'Concierto sinfónico-coral de Navidad en la Catedral.',u:'https://www.timeoutmexico.mx/ciudad-de-mexico/que-hacer/eventos-en-diciembre-en-cdmx',s:[['2026-12-19','19:30']]},
+{t:'Banda MS',c:'pop',v:'Arena Ciudad de México',p:'',d:'Dos noches de banda sinaloense.',u:TM('Banda MS Arena CDMX'),s:[['2026-12-18',''],['2026-12-19','']]},
+{t:'División Minúscula',c:'pop',v:'Palacio de los Deportes',p:'',d:'El rock alternativo de Matamoros en su concierto más grande.',u:TM('División Minúscula'),s:[['2026-12-18','']]},
+{t:'Fernando Delgadillo',c:'pop',v:'Lunario del Auditorio Nacional',p:'',d:'Trova mexicana.',u:TM('Fernando Delgadillo Lunario'),s:[['2026-12-18','']]},
+{t:'Nicho Hinojosa',c:'pop',v:'Fiesta Americana Reforma',p:'',d:'Baladas y canción romántica en formato íntimo.',u:'https://www.google.com/search?q='+encodeURIComponent('Nicho Hinojosa Fiesta Americana Reforma diciembre 2026'),s:[['2026-12-18','']]},
+{t:'Ricardo Arjona',c:'pop',v:'Estadio Banorte (Azteca)',p:'',d:'El cantautor guatemalteco en el estadio de Santa Úrsula; segunda fecha el 20.',u:TM('Ricardo Arjona'),s:[['2026-12-19','']]},
+{t:'T3R Elemento',c:'pop',v:'Pepsi Center WTC',p:'',d:'Corridos y regional mexicano.',u:TM('T3R Elemento'),s:[['2026-12-19','']]},
+{t:'Frente Cumbiero y Sonido Gallo Negro',c:'pop',v:'Auditorio BB',p:'',d:'Cumbia psicodélica colombiana y mexicana en una misma noche.',u:TM('Frente Cumbiero Sonido Gallo Negro'),s:[['2026-12-19','']]},
+{t:'Sylvie Henry y su Grupo Konbit',c:'jazz',v:'Parker & Lenox, Gral. Prim 100, Juárez',m:'Parker & Lenox, General Prim 100, Juárez',p:'$290',d:'Concierto en el salón Parker.',u:PL,s:[['2026-12-18','']]},
+{t:'Sinatra with Style',c:'jazz',v:'Parker & Lenox, Gral. Prim 100, Juárez',m:'Parker & Lenox, General Prim 100, Juárez',p:'$290',d:'El repertorio de Frank Sinatra en el salón Parker.',u:PL,s:[['2026-12-19','']]}
+];
+
+const WINDOW=10, TZ='America/Mexico_City';
+const iso=d=>d.toISOString().slice(0,10);
+const todayISO=new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(new Date());
+const base=new Date(todayISO+'T12:00:00Z');
+const days=[...Array(WINDOW+1)].map((_,i)=>{const d=new Date(base);d.setUTCDate(d.getUTCDate()+i);return iso(d)});
+const wd=s=>new Date(s+'T12:00:00Z').getUTCDay();
+const fmt=(s,o)=>new Date(s+'T12:00:00Z').toLocaleDateString(tx('loc'),{timeZone:'UTC',...o});
+
+function on(day){
+  const out=[];
+  for(const e of EV){
+    if(e.s){const hs=e.s.filter(x=>x[0]===day).map(x=>x[1]);if(hs.length)out.push({e,h:hs.filter(Boolean),ongoing:0});}
+    else if(e.r&&day>=e.r.a&&day<=e.r.z&&(!e.r.dias||e.r.dias.includes(wd(day))))out.push({e,h:[],ongoing:1});
+  }
+  return out.sort((a,b)=>a.ongoing-b.ongoing||(a.h[0]||'99').localeCompare(b.h[0]||'99'));
+}
+
+let cat='all', pick='all';
+try{cat=localStorage.getItem('agendaCat')||'all'}catch(_){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const NEXT0=$('next').textContent, FOOT0=$('foot').textContent;
+function renderHead(){
+  document.documentElement.lang=tx('hl'); document.title=tx('title'); $('h1').textContent=tx('h1');
+  $('sub').textContent=tx('from')+' '+fmt(days[0],{day:'numeric',month:'long'})+' '+tx('to')+' '+fmt(days[WINDOW],{day:'numeric',month:'long'});
+  $('next').textContent=(lang==='en'&&J&&J.proxima_en)||(J&&J.proxima)||NEXT0;
+  $('foot').textContent=(lang==='en'&&J&&J.fuentes_en)||(J&&J.fuentes)||FOOT0;
+  $('days').setAttribute('aria-label',tx('pick')); $('chips').setAttribute('aria-label',tx('filter'));
+  for(const b of $('lang').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.l===lang));
+}
+
+function count(day){return on(day).filter(x=>cat==='all'||x.e.c===cat).length}
+
+function renderDays(){
+  $('days').innerHTML=[['all',tx('all'),tx('days10'),'']].concat(days.map((d,i)=>[d,i===0?tx('today'):fmt(d,{weekday:'short'}),fmt(d,{day:'numeric'}),count(d)])).map(([k,a,b,n])=>
+    `<button class="day" data-k="${k}" aria-pressed="${pick===k}"><small>${esc(a)}</small><b>${esc(k==='all'?'★':b)}</b>${k==='all'?'':`<i>${n}</i>`}</button>`).join('');
+}
+function renderChips(){
+  $('chips').innerHTML=[['all',tx('allc')]].concat(Object.entries(CAT())).map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${cat===k}">${esc(l)}</button>`).join('');
+}
+function card({e,h,ongoing}){
+  const time=ongoing?`<div class="time">◷<small>${esc(LR(e,'h'))}</small></div>`:`<div class="time">${h.length?esc(h[0]):'—'}${h.length>1?`<small>${tx('and')} ${esc(h.slice(1).join(', '))}</small>`:''}${!h.length?`<small>${tx('tbc')}</small>`:''}</div>`;
+  const free=e.free||/libre/i.test(e.p);
+  return `<article class="ev">${time}<div><h3>${esc(L(e,'t'))}</h3><div class="meta">${esc(e.v)}${ongoing?' · '+tx('until')+' '+esc(fmt(e.r.z,{day:'numeric',month:'short'})):''}</div><p>${esc(L(e,'d'))}</p>
+  <div class="row"><a class="btn${free?' free':''}" href="${esc(e.u)}" target="_blank" rel="noopener">${free?tx('info'):tx('book')}</a>${e.m===false?'':`<a class="btn map" href="${esc(MAP(e.m||e.v))}" target="_blank" rel="noopener">${tx('map')}</a>`}<span class="cat">${esc(CAT()[e.c])}</span>${e.p?`<span class="price">${esc(L(e,'p'))}</span>`:''}</div></div></article>`;
+}
+function renderList(){
+  const list=(pick==='all'?days:[pick]).map((d,i)=>{
+    const items=on(d).filter(x=>cat==='all'||x.e.c===cat);
+    const isToday=d===todayISO;
+    return `<section><h2>${esc(fmt(d,{weekday:'long',day:'numeric',month:'long'}))}${isToday?`<span class="tag">${tx('today')}</span>`:''}<span class="n">${items.length}</span></h2>${items.length?items.map(card).join(''):`<div class="empty">${tx('empty')}</div>`}</section>`;
+  }).join('');
+  $('list').innerHTML=list;
+}
+function render(){renderHead();renderDays();renderChips();renderList()}
+$('lang').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.dataset.l===lang)return;lang=b.dataset.l;try{localStorage.setItem('agendaLang',lang)}catch(_){}render()});
+$('days').addEventListener('click',ev=>{const b=ev.target.closest('.day');if(!b)return;pick=b.dataset.k;render();window.scrollTo({top:0})});
+$('chips').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;cat=b.dataset.c;try{localStorage.setItem('agendaCat',cat)}catch(_){}render()});
+render();
+fetch(DATA+'?t='+Date.now(),{cache:'no-store'})
+  .then(r=>r.ok?r.json():Promise.reject(r.status))
+  .then(j=>{
+    if(!j||!Array.isArray(j.events)||!j.events.length)return;
+    EV=j.events.filter(e=>e&&e.t&&CATS[e.c]&&(e.s||e.r));
+    J=j;
+    render();
+  })
+  .catch(()=>{});
+}
+</script>
+<script>
+/* ==== Botón "Instalar en tu teléfono" (compartido por las agendas) ====
+   Android: abre la ventana del sistema para instalar. iPhone: muestra los pasos.
+   Idioma: sigue el atributo lang de la página (es, en, fr, de). */
+(function(){
+ try{
+ if(window.__instDone)return; window.__instDone=true;
+ var ua=navigator.userAgent||'';
+ var isIOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ var isAnd=/Android/i.test(ua);
+ function standalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(_){return false}}
+ var meta=document.querySelector('meta[name="theme-color"]');
+ var AC=(meta&&meta.content)||'#c8102e';
+ var SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+ var PL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+ var MENU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>';
+ var DOTS='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+ var T={
+  es:{btn:'Instalar en tu teléfono',close:'Entendido',
+   ios_h:'Instalar en tu iPhone',ios_s:'Apple no permite instalar con un solo toque. Son tres pasos en Safari:',
+   ios:['Toca el botón de menú '+MENU+' junto a la dirección y luego <b>Compartir</b> '+SH+'. En iPhones más antiguos, Compartir está directamente abajo; en Chrome, arriba a la derecha.','Desliza y elige <b>Añadir a pantalla de inicio</b> '+PL+'.','Toca <b>Añadir</b>. El ícono aparecerá junto a tus apps.'],
+   and_h:'Instalar en tu Android',and_s:'Desde Chrome:',
+   and:['Toca el menú '+DOTS+' arriba a la derecha.','Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.','Confirma con <b>Instalar</b>. El ícono aparecerá junto a tus apps.']},
+  en:{btn:'Install on your phone',close:'Got it',
+   ios_h:'Install on your iPhone',ios_s:'Apple doesn’t allow one-tap installs. Three steps in Safari:',
+   ios:['Tap the menu button '+MENU+' next to the address, then <b>Share</b> '+SH+'. On older iPhones Share is right at the bottom; in Chrome, at the top right.','Scroll and choose <b>Add to Home Screen</b> '+PL+'.','Tap <b>Add</b>. The icon will appear with your apps.'],
+   and_h:'Install on your Android',and_s:'In Chrome:',
+   and:['Tap the menu '+DOTS+' at the top right.','Choose <b>Install app</b> or <b>Add to Home screen</b>.','Confirm with <b>Install</b>. The icon will appear with your apps.']},
+  fr:{btn:'Installer sur votre téléphone',close:'Compris',
+   ios_h:'Installer sur votre iPhone',ios_s:'Apple ne permet pas l’installation en un seul geste. Trois étapes dans Safari :',
+   ios:['Touchez le bouton de menu '+MENU+' à côté de l’adresse, puis <b>Partager</b> '+SH+'. Sur les iPhone plus anciens, Partager est directement en bas ; dans Chrome, en haut à droite.','Faites défiler et choisissez <b>Sur l’écran d’accueil</b> '+PL+'.','Touchez <b>Ajouter</b>. L’icône apparaîtra avec vos apps.'],
+   and_h:'Installer sur votre Android',and_s:'Dans Chrome :',
+   and:['Touchez le menu '+DOTS+' en haut à droite.','Choisissez <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.','Confirmez avec <b>Installer</b>. L’icône apparaîtra avec vos apps.']},
+  de:{btn:'Auf dem Handy installieren',close:'Verstanden',
+   ios_h:'Auf dem iPhone installieren',ios_s:'Apple erlaubt keine Installation mit einem Tipp. Drei Schritte in Safari:',
+   ios:['Tippen Sie auf die Menütaste '+MENU+' neben der Adresse und dann auf <b>Teilen</b> '+SH+'. Auf älteren iPhones ist Teilen direkt unten; in Chrome oben rechts.','Scrollen Sie und wählen Sie <b>Zum Home-Bildschirm</b> '+PL+'.','Tippen Sie auf <b>Hinzufügen</b>. Das Symbol erscheint bei Ihren Apps.'],
+   and_h:'Auf Android installieren',and_s:'In Chrome:',
+   and:['Tippen Sie oben rechts auf das Menü '+DOTS+'.','Wählen Sie <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>.','Bestätigen Sie mit <b>Installieren</b>. Das Symbol erscheint bei Ihren Apps.']}
+ };
+ function lg(){var l=(document.documentElement.lang||'es').slice(0,2).toLowerCase();return T[l]?l:'es'}
+ var css='.inst-row{display:flex;padding-top:12px}'+
+  '.inst-b{display:none;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid '+AC+';background:transparent;color:'+AC+';font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}'+
+  '.inst-b.show{display:inline-flex}.inst-b svg{width:16px;height:16px;flex:none}'+
+  '.inst-d{position:fixed;inset:0;z-index:9999;display:none;align-items:flex-end;justify-content:center;background:rgba(15,15,15,.55);padding:16px}'+
+  '.inst-d.show{display:flex}'+
+  '.inst-x{width:100%;max-width:440px;background:#fff;color:#1b1b1b;border-radius:20px;padding:20px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.3);font-family:inherit;margin-bottom:env(safe-area-inset-bottom)}'+
+  '@media(prefers-color-scheme:dark){.inst-x{background:#1d1d1f;color:#f4f4f4}.inst-x li{border-color:#333!important}}'+
+  '.inst-x h2{margin:0 0 4px;font-size:20px;line-height:1.2}.inst-x p{margin:0 0 12px;opacity:.75;font-size:14px}'+
+  '.inst-x ol{margin:0;padding:0;list-style:none;counter-reset:s}'+
+  '.inst-x li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-top:1px solid #e6e6e6;font-size:16px;line-height:1.45}'+
+  '.inst-x li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:'+AC+';color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}'+
+  '.inst-x li svg{width:22px;height:22px;vertical-align:-5px;margin:0 2px;color:'+AC+'}'+
+  '.inst-x button{margin-top:12px;width:100%;min-height:46px;border:0;border-radius:12px;background:'+AC+';color:#fff;font-family:inherit;font-weight:700;font-size:16px;cursor:pointer}';
+ var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ var btn=document.getElementById('inst');
+ if(!btn){
+  btn=document.createElement('button');btn.type='button';btn.className='inst-b';btn.id='inst';
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7m-3-3 3 3 3-3"/><path d="M10 18.5h4"/></svg><span></span>';
+  var row=document.createElement('div');row.className='inst-row';row.appendChild(btn);
+  var top=document.querySelector('.top');
+  if(top&&top.parentNode)top.parentNode.insertBefore(row,top);
+  else{var w=document.querySelector('.wrap')||document.body;w.insertBefore(row,w.firstChild)}
+ }
+ var span=btn.querySelector('span');
+ var dlg=document.createElement('div');dlg.className='inst-d';dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');
+ dlg.innerHTML='<div class="inst-x"><h2></h2><p></p><ol></ol><button type="button"></button></div>';
+ document.body.appendChild(dlg);
+ var bip=window.__bip||null;
+ function label(){if(span)span.textContent=T[lg()].btn}
+ function update(){btn.classList.toggle('show',!standalone()&&(isIOS||isAnd||!!bip));label()}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();bip=e;window.__bip=e;update()});
+ window.addEventListener('appinstalled',function(){bip=null;window.__bip=null;btn.classList.remove('show')});
+ function steps(kind){
+  var t=T[lg()];
+  dlg.querySelector('h2').textContent=t[kind+'_h'];
+  dlg.querySelector('p').textContent=t[kind+'_s'];
+  dlg.querySelector('ol').innerHTML=t[kind].map(function(x){return '<li><span>'+x+'</span></li>'}).join('');
+  var c=dlg.querySelector('button');c.textContent=t.close;dlg.classList.add('show');c.focus();
+ }
+ btn.addEventListener('click',function(){
+  if(bip){var p=bip;bip=null;window.__bip=null;
+   try{p.prompt();(p.userChoice||Promise.resolve()).then(function(r){if(r&&r.outcome==='accepted')btn.classList.remove('show')})}catch(_){steps(isIOS?'ios':'and')}
+   return}
+  steps(isIOS?'ios':'and');
+ });
+ dlg.querySelector('button').addEventListener('click',function(){dlg.classList.remove('show')});
+ dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.classList.remove('show')});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')dlg.classList.remove('show')});
+ try{new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}catch(_){}
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){})}
+ update();
+ }catch(err){}
+})();
+</script>
+</body>
+</html>

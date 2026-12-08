@@ -1,7 +1,8 @@
 [build]
   # Netlify solo publica si cambia algo dentro de esta carpeta.
-  # Los eventos (data/cdmx.json) se actualizan sin volver a publicar.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+  # Los eventos (data/cdmx.json) y el diseño (app.html, que el cascarón carga
+  # desde GitHub) se actualizan sin volver a publicar.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)app.html'"
 
 [[headers]]
   for = "/sw.js"
