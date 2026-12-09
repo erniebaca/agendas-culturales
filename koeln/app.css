@@ -82,3 +82,9 @@ footer{margin-top:28px;font-size:13px;color:var(--mut)}
 #trswap{font-size:18px;min-width:44px}
 .trsign{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .trsign .btn{border:1.5px solid var(--line);cursor:pointer;font-family:Figtree,sans-serif}
+
+.cinebtn{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:12px 0 4px;padding:0 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-align:start}
+.cinebtn .cn{margin-inline-start:auto;font-size:14px;font-weight:600;color:var(--mut)}
+.cinebtn .car{font-size:14px;color:var(--mut)}
+.cinebtn[aria-expanded=true]{border-color:var(--g)}
+.cinelist{border-inline-start:3px solid var(--line);padding-inline-start:10px}
