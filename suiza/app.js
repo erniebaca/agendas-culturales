@@ -19,12 +19,12 @@ const BADGE={GE:1,VD:1,FR:1};
 
 const CATS={
  es:{pop:'Pop y rock',clas:'Clásica y ópera',cine:'Cine',museo:'Museos',esc:'Teatro y familia',expo:'Ferias y mercados',aire:'Aire libre y nieve',escuela:'Escuela internacional',fiesta:'Fiestas y tradiciones'},
- en:{pop:'Pop & rock',clas:'Classical & opera',cine:'Film',museo:'Museums',esc:'Theatre & family',expo:'Fairs & markets',aire:'Outdoors & snow',escuela:'International School',fiesta:'Festivals & traditions'},
+ en:{pop:'Pop & rock',clas:'Classical & opera',cine:'Cinemas',museo:'Museums',esc:'Theatre & family',expo:'Fairs & markets',aire:'Outdoors & snow',escuela:'International School',fiesta:'Festivals & traditions'},
  fr:{pop:'Pop & rock',clas:'Classique & opéra',cine:'Cinéma',museo:'Musées',esc:'Théâtre & famille',expo:'Foires & marchés',aire:'Plein air & neige',escuela:'École internationale',fiesta:'Fêtes & traditions'}};
 const TX={
- es:{h1:'¿Qué hacemos?',place:'Nyon, Vaud, Ginebra y alrededores',title:'Eventos en Vaud y Ginebra',all:'Todo',days10:'10 días',today:'Hoy',allc:'Todos',and:'y',tbc:'hora por confirmar',until:'hasta el',book:'Reservar',info:'Ver información',map:'Mapa',empty:'Nada de esta categoría este día.',from:'Del',to:'al',pick:'Elegir día',filter:'Filtrar por tipo',loc:'es-ES',hl:'es',loading:'Cargando eventos…',fail:'No se pudieron cargar los eventos. Probá de nuevo en un rato.',out:'Al aire libre',shields:'Escudos de Ginebra, Vaud y Francia',zone:'Distancia en auto desde Nyon',fromNyon:'Desde Nyon',snow:'Nieve',snowNew:'nevaron {n} cm',slopes:'Estado de pistas',snowTip:'Nieve medida ahora por Open-Meteo a {a} m',kids:'Con chicos',kidsOn:'Solo planes con chicos',kidsAge:'desde {n} años',kidsEmpty:'Nada con chicos de este tipo este día.'},
- en:{h1:'What shall we do?',place:'Nyon, Vaud, Geneva and around',title:'Events in Vaud and Geneva',all:'All',days10:'10 days',today:'Today',allc:'All',and:'and',tbc:'time TBC',until:'until',book:'Book',info:'More info',map:'Map',empty:'Nothing in this category on this day.',from:'From',to:'to',pick:'Choose a day',filter:'Filter by type',loc:'en-GB',hl:'en',loading:'Loading events…',fail:'Events could not be loaded. Please try again later.',out:'Outdoors',shields:'Coats of arms of Geneva, Vaud and France',zone:'Driving time from Nyon',fromNyon:'From Nyon',snow:'Snow',snowNew:'{n} cm fresh',slopes:'Slope status',snowTip:'Current snow depth from Open-Meteo at {a} m',kids:'With kids',kidsOn:'Only plans with kids',kidsAge:'ages {n}+',kidsEmpty:'Nothing for kids of this type on this day.'},
- fr:{h1:'On fait quoi ?',place:'Nyon, Vaud, Genève et environs',title:'Événements Vaud et Genève',all:'Tout',days10:'10 jours',today:'Auj.',allc:'Tous',and:'et',tbc:'heure à confirmer',until:'jusqu’au',book:'Réserver',info:'Plus d’infos',map:'Carte',empty:'Rien dans cette catégorie ce jour-là.',from:'Du',to:'au',pick:'Choisir un jour',filter:'Filtrer par type',loc:'fr-CH',hl:'fr',loading:'Chargement des événements…',fail:'Impossible de charger les événements. Réessayez plus tard.',out:'En plein air',shields:'Armoiries de Genève, de Vaud et de France',zone:'Temps en voiture depuis Nyon',fromNyon:'Depuis Nyon',snow:'Neige',snowNew:'{n} cm de fraîche',slopes:'État des pistes',snowTip:'Neige mesurée maintenant par Open-Meteo à {a} m',kids:'En famille',kidsOn:'Seulement les sorties en famille',kidsAge:'dès {n} ans',kidsEmpty:'Rien en famille de ce type ce jour-là.'}};
+ es:{h1:'¿Qué hacemos?',cines:'Cines',cinesHide:'Ocultar cines',place:'Nyon, Vaud, Ginebra y alrededores',title:'Eventos en Vaud y Ginebra',all:'Todo',days10:'10 días',today:'Hoy',allc:'Todos',and:'y',tbc:'hora por confirmar',until:'hasta el',book:'Reservar',info:'Ver información',map:'Mapa',empty:'Nada de esta categoría este día.',from:'Del',to:'al',pick:'Elegir día',filter:'Filtrar por tipo',loc:'es-ES',hl:'es',loading:'Cargando eventos…',fail:'No se pudieron cargar los eventos. Probá de nuevo en un rato.',out:'Al aire libre',shields:'Escudos de Ginebra, Vaud y Francia',zone:'Distancia en auto desde Nyon',fromNyon:'Desde Nyon',snow:'Nieve',snowNew:'nevaron {n} cm',slopes:'Estado de pistas',snowTip:'Nieve medida ahora por Open-Meteo a {a} m',kids:'Con chicos',kidsOn:'Solo planes con chicos',kidsAge:'desde {n} años',kidsEmpty:'Nada con chicos de este tipo este día.'},
+ en:{h1:'What shall we do?',cines:'Cinemas',cinesHide:'Hide cinemas',place:'Nyon, Vaud, Geneva and around',title:'Events in Vaud and Geneva',all:'All',days10:'10 days',today:'Today',allc:'All',and:'and',tbc:'time TBC',until:'until',book:'Book',info:'More info',map:'Map',empty:'Nothing in this category on this day.',from:'From',to:'to',pick:'Choose a day',filter:'Filter by type',loc:'en-GB',hl:'en',loading:'Loading events…',fail:'Events could not be loaded. Please try again later.',out:'Outdoors',shields:'Coats of arms of Geneva, Vaud and France',zone:'Driving time from Nyon',fromNyon:'From Nyon',snow:'Snow',snowNew:'{n} cm fresh',slopes:'Slope status',snowTip:'Current snow depth from Open-Meteo at {a} m',kids:'With kids',kidsOn:'Only plans with kids',kidsAge:'ages {n}+',kidsEmpty:'Nothing for kids of this type on this day.'},
+ fr:{h1:'On fait quoi ?',cines:'Cinémas',cinesHide:'Masquer les cinémas',place:'Nyon, Vaud, Genève et environs',title:'Événements Vaud et Genève',all:'Tout',days10:'10 jours',today:'Auj.',allc:'Tous',and:'et',tbc:'heure à confirmer',until:'jusqu’au',book:'Réserver',info:'Plus d’infos',map:'Carte',empty:'Rien dans cette catégorie ce jour-là.',from:'Du',to:'au',pick:'Choisir un jour',filter:'Filtrer par type',loc:'fr-CH',hl:'fr',loading:'Chargement des événements…',fail:'Impossible de charger les événements. Réessayez plus tard.',out:'En plein air',shields:'Armoiries de Genève, de Vaud et de France',zone:'Temps en voiture depuis Nyon',fromNyon:'Depuis Nyon',snow:'Neige',snowNew:'{n} cm de fraîche',slopes:'État des pistes',snowTip:'Neige mesurée maintenant par Open-Meteo à {a} m',kids:'En famille',kidsOn:'Seulement les sorties en famille',kidsAge:'dès {n} ans',kidsEmpty:'Rien en famille de ce type ce jour-là.'}};
 const WXT={es:['despejado','nubes y claros','nublado','niebla','lluvia','nieve','tormenta'],en:['clear','partly cloudy','cloudy','fog','rain','snow','storm'],fr:['dégagé','éclaircies','couvert','brouillard','pluie','neige','orage']};
 function wxk(c){return c<=1?0:c===2?1:c===3?2:c<=48?3:(c>=71&&c<=77)||c===85||c===86?5:c>=95?6:4}
 const WXS=['☀︎','⛅︎','☁︎','≋','☂︎','❄︎','⚡︎'];
@@ -48,7 +48,7 @@ let SNOW={}, EV=[], J=null, WX={GE:{},VD:{},NY:{}}, cat='all', pick='all', state
 try{cat=localStorage.getItem('agendaCatCH')||'all';band=localStorage.getItem('agendaDistCH')||'all';kids=localStorage.getItem('agendaKidsCH')==='1'}catch(_){}
 if(band==='45')band='60';if(!BANDS[band])band='all';
 
-const SHIELDS=`<svg class="logo" viewBox="0 0 280 124" role="img" aria-label="">
+const SHIELDS=`<svg class="logo" viewBox="0 0 260 138" role="img" aria-label="">
 <defs><path id="sh" d="M4 4H96V58C96 88 72 108 50 120C28 108 4 88 4 58Z"/>
 <clipPath id="cg"><use href="#sh"/></clipPath><clipPath id="cv"><use href="#sh"/></clipPath><clipPath id="cf"><use href="#sh"/></clipPath></defs>
 <g clip-path="url(#cg)">
@@ -67,13 +67,13 @@ const SHIELDS=`<svg class="logo" viewBox="0 0 280 124" role="img" aria-label="">
 <circle cx="71" cy="92" r="9.5" fill="none" stroke="#f2b705" stroke-width="5"/></g>
 </g>
 <use href="#sh" fill="none" stroke="#151515" stroke-width="2.5"/>
-<g transform="translate(90 0)">
+<g transform="translate(80 7)">
 <g clip-path="url(#cv)"><rect x="0" y="0" width="100" height="58" fill="#fff"/><rect x="0" y="58" width="100" height="70" fill="#007a3d"/></g>
 <text x="50" y="27" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="12.5" fill="#d9a400">LIBERTÉ</text>
 <text x="50" y="44" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="12.5" fill="#d9a400">ET PATRIE</text>
 <use href="#sh" fill="none" stroke="#151515" stroke-width="2.5"/>
 </g>
-<g transform="translate(180 0)">
+<g transform="translate(160 14)">
 <g clip-path="url(#cf)"><rect x="0" y="0" width="34" height="124" fill="#0055a4"/><rect x="34" y="0" width="33" height="124" fill="#fff"/><rect x="67" y="0" width="33" height="124" fill="#ef4135"/></g>
 <use href="#sh" fill="none" stroke="#151515" stroke-width="2.5"/>
 </g></svg>`;
@@ -136,12 +136,20 @@ function card({e,h,ongoing},day){
  return `<article class="ev">${time}<div><h3>${esc(L(e,'t'))}</h3><div class="meta">${esc(e.v)}${until}</div><p>${esc(L(e,'d'))}</p>
  <div class="row"><a class="btn${free?' free':''}" href="${esc(e.u)}" target="_blank" rel="noopener">${esc(free||e.info?tx('info'):tx('book'))}</a>${slopes}${e.m===false?'':`<a class="btn map" href="${esc(MAP(e.m||e.v))}" target="_blank" rel="noopener">${esc(tx('map'))}</a>`}${k?`<span class="ct ${k}">${k}</span>`:''}${dist}<span class="cat">${esc(CATS[lang][e.c]||e.c)}</span>${kid}${snow}${out}${e.p?`<span class="price">${esc(L(e,'p'))}</span>`:''}</div></div></article>`;
 }
+/* Carteleras fijas de cines (una entrada por cine, con fin "cartelera diaria") */
+const isCinema=e=>e.c==='cine'&&!!e.r&&/cartelera/i.test(e.r.fin||'');
+const openCines=new Set();
+$('list').addEventListener('click',ev=>{const b=ev.target.closest('[data-cines]');if(!b)return;const d=b.dataset.cines;openCines.has(d)?openCines.delete(d):openCines.add(d);renderList();const nb=$('list').querySelector(`[data-cines="${d}"]`);if(nb)nb.focus()});
 function renderList(){
  if(state!=='ok'){$('list').innerHTML=`<div class="empty">${esc(tx(state==='loading'?'loading':'fail'))}</div>`;return}
  $('list').innerHTML=(pick==='all'?days:[pick]).map(d=>{
   const items=on(d).filter(x=>cat==='all'||x.e.c===cat);
+  /* Con "Todos", las carteleras de cines van plegadas detrás de un botón al final del día; con la categoría Cine se ven todas, al final. */
+  const fold=cat==='all', rest=items.filter(x=>!isCinema(x.e)), cin=items.filter(x=>isCinema(x.e)), main=fold?rest:rest.concat(cin), cines=fold?cin:[];
+  const open=openCines.has(d);
+  const cb=cines.length?`<button type="button" class="cinebtn" data-cines="${d}" aria-expanded="${open}"><span>🎬 ${esc(open?tx('cinesHide'):tx('cines'))}</span><span class="cn">${cines.length}</span><span class="car" aria-hidden="true">${open?'▴':'▾'}</span></button>${open?`<div class="cinelist">${cines.map(x=>card(x,d)).join('')}</div>`:''}`:'';
   const w=(band==='20'?['NY']:['NY','GE','VD']).map(k=>wxLine(k,d)?`${CITIES[k].name} ${wxLine(k,d)}`:'').filter(Boolean).join(' · ');
-  return `<section><h2>${esc(fmt(d,{weekday:'long',day:'numeric',month:'long'}))}${d===todayISO?`<span class="tag">${esc(tx('today'))}</span>`:''}<span class="n">${items.length}</span>${w?`<span class="wx">${esc(w)}</span>`:''}</h2>${items.length?items.map(x=>card(x,d)).join(''):`<div class="empty">${esc(tx(kids?'kidsEmpty':'empty'))}</div>`}</section>`;
+  return `<section><h2>${esc(fmt(d,{weekday:'long',day:'numeric',month:'long'}))}${d===todayISO?`<span class="tag">${esc(tx('today'))}</span>`:''}<span class="n">${items.length}</span>${w?`<span class="wx">${esc(w)}</span>`:''}</h2>${items.length?main.map(x=>card(x,d)).join('')+cb:`<div class="empty">${esc(tx(kids?'kidsEmpty':'empty'))}</div>`}</section>`;
  }).join('');
 }
 function render(){renderHead();renderDays();renderChips();renderList()}

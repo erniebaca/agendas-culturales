@@ -19,7 +19,7 @@ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-
 .lang button{min-height:36px;min-width:50px;padding:0 10px;border:0;background:transparent;color:var(--ink);font:700 13px Figtree,sans-serif;cursor:pointer;letter-spacing:.02em}
 .lang button[aria-pressed=true]{background:var(--g);color:#fff}
 header{display:flex;align-items:center;gap:16px;padding:4px 0 6px}
-header svg.logo{width:134px;height:auto;flex:none}
+header svg.logo{width:128px;height:auto;flex:none}
 header h1{font-size:clamp(26px,6vw,36px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
 header p{margin:4px 0 0;color:var(--mut);font-size:14px}
 #next{color:var(--gl)!important;font-weight:600;font-size:13px!important}
@@ -70,3 +70,9 @@ footer{margin-top:28px;font-size:13px;color:var(--mut)}
 .kid{font-size:13px;font-weight:700;color:var(--gl);background:light-dark(#e6f2ec,#16301f);border-radius:999px;padding:3px 10px}
 .snow{font-size:13px;font-weight:700;color:light-dark(#1b5e8a,#8cc8f0);background:light-dark(#e6f1fa,#14283a);border-radius:999px;padding:3px 10px}
 .btn.map.wk::before{display:none}
+
+.cinebtn{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:12px 0 4px;padding:0 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-align:start}
+.cinebtn .cn{margin-inline-start:auto;font-size:14px;font-weight:600;color:var(--mut)}
+.cinebtn .car{font-size:14px;color:var(--mut)}
+.cinebtn[aria-expanded=true]{border-color:var(--g)}
+.cinelist{border-inline-start:3px solid var(--line);padding-inline-start:10px}
