@@ -18,7 +18,7 @@ const minOf=e=>{if(typeof e.min==='number')return e.min;const s=(e.v||'')+' '+(e
 const BADGE={GE:1,VD:1,FR:1};
 
 const CATS={
- es:{pop:'Pop y rock',clas:'Clásica y ópera',cine:'Cine',museo:'Museos',esc:'Teatro y familia',expo:'Ferias y mercados',aire:'Aire libre y nieve',escuela:'Escuela internacional',fiesta:'Fiestas y tradiciones'},
+ es:{pop:'Pop y rock',clas:'Clásica y ópera',cine:'Cines',museo:'Museos',esc:'Teatro y familia',expo:'Ferias y mercados',aire:'Aire libre y nieve',escuela:'Escuela internacional',fiesta:'Fiestas y tradiciones'},
  en:{pop:'Pop & rock',clas:'Classical & opera',cine:'Cinemas',museo:'Museums',esc:'Theatre & family',expo:'Fairs & markets',aire:'Outdoors & snow',escuela:'International School',fiesta:'Festivals & traditions'},
  fr:{pop:'Pop & rock',clas:'Classique & opéra',cine:'Cinéma',museo:'Musées',esc:'Théâtre & famille',expo:'Foires & marchés',aire:'Plein air & neige',escuela:'École internationale',fiesta:'Fêtes & traditions'}};
 const TX={
