@@ -107,7 +107,8 @@ load();
 <script>
 {
 /* Últimas visitas: usa la clave de la API de GoatCounter, guardada solo en este navegador. */
-const API='https://ernie.goatcounter.com/api/v0';
+/* En city-counter, Netlify reenvía /gc/* a la API de GoatCounter (ver _redirects), así el navegador no bloquea la conexión. */
+const API=/netlify\.app$/.test(location.hostname)?'/gc':'https://ernie.goatcounter.com/api/v0';
 const APPS2=[['madrid','Madrid'],['cdmx','Ciudad de México'],['suiza','Vaud y Ginebra'],['koeln','Colonia y Bonn'],['venecia','Mi Venecia']];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

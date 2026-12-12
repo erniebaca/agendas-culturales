@@ -1,0 +1,2 @@
+# Reenvía la API de GoatCounter a través de este sitio, para que el navegador no bloquee la conexión.
+/gc/*  https://ernie.goatcounter.com/api/v0/:splat  200!
