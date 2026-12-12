@@ -85,17 +85,40 @@ async function count(path){
   return parseInt(String(j.count||'0').replace(/[^\d]/g,''),10)||0;
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Con la clave de la API (guardada en este navegador) los totales salen al día;
+   el contador público de GoatCounter guarda en caché hasta 4 horas. */
+const GCAPI=/netlify\.app$/.test(location.hostname)?'/gc':'https://ernie.goatcounter.com/api/v0';
+const gkey=()=>{try{return localStorage.getItem('gcKeyErnie')}catch(_){return null}};
+function startISO(){
+  const d=new Date();
+  if(per==='all')return '2026-12-01T00:00:00Z';
+  if(per==='today'){d.setHours(0,0,0,0)}
+  else{d.setDate(d.getDate()-(per==='week'?7:per==='month'?30:365));d.setMinutes(0,0,0)}
+  return d.toISOString().replace(/\.\d+Z$/,'Z');
+}
+async function apiCounts(){
+  const end=new Date();end.setHours(end.getHours()+1,0,0,0);
+  const u=GCAPI+'/stats/hits?limit=100&start='+encodeURIComponent(startISO())+'&end='+encodeURIComponent(end.toISOString().replace(/\.\d+Z$/,'Z'));
+  const r=await fetch(u,{cache:'no-store',headers:{'Authorization':'Bearer '+gkey()}});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json(), m={};
+  (j.hits||[]).forEach(h=>{m[h.path]=(m[h.path]||0)+(+h.count||0)});
+  return m;
+}
+let live=false;
 async function load(){
   document.querySelectorAll('#per [data-p]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===per)));
   $('out').innerHTML='<div class="msg">Cargando…</div>';
   try{
-    const rows=await Promise.all(APPS.map(async([k,n,u])=>{const [a,w]=await Promise.all([count('/'+k+'/app'),count('/'+k+'/web')]);return {k,n,u,a,w,t:a+w}}));
+    let m=null;live=false;
+    if(gkey()){try{m=await apiCounts();live=true}catch(_){m=null}}
+    const rows=await Promise.all(APPS.map(async([k,n,u])=>{const [a,w]=m?[m['/'+k+'/app']||0,m['/'+k+'/web']||0]:await Promise.all([count('/'+k+'/app'),count('/'+k+'/web')]);return {k,n,u,a,w,t:a+w}}));
     const max=Math.max(1,...rows.map(r=>r.t));
     const sa=rows.reduce((s,r)=>s+r.a,0), sw=rows.reduce((s,r)=>s+r.w,0);
     $('out').innerHTML=`<table><thead><tr><th>App</th><th>Desde el ícono</th><th>En el navegador</th><th>Total</th></tr></thead><tbody>${
       rows.map(r=>`<tr><td class="app"><b>${esc(r.n)}</b><div class="bar" style="width:${Math.round(r.t/max*100)}%"></div></td><td>${r.a}</td><td>${r.w}</td><td class="tot">${r.t}</td></tr>`).join('')
     }<tr class="sum"><td>Todas</td><td>${sa}</td><td>${sw}</td><td>${sa+sw}</td></tr></tbody></table>`;
-    $('sub').textContent='Datos de ernie.goatcounter.com · actualizado '+new Date().toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    $('sub').textContent='Datos de ernie.goatcounter.com'+(live?' (al día)':' (pueden tardar hasta 4 horas)')+' · actualizado '+new Date().toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});
   }catch(e){
     $('out').innerHTML=`<div class="msg err"><b>No se pudieron leer las visitas.</b><br>Revisá que en GoatCounter esté activada la opción <b>«Allow adding visitor counts on your website»</b> (Settings → Settings, sección Tracking) y que tengas conexión. Después tocá «Actualizar».</div>`;
   }
