@@ -33,6 +33,18 @@ tr.sum td{font-weight:800;border-top:2px solid var(--ink)}
 .notes{color:var(--mut);font-size:14px;margin-top:20px}
 .notes a{color:var(--g)}
 button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.last{margin-top:34px}
+.last h2{font-size:22px;margin:0 0 4px}
+.last .sub2{color:var(--mut);font-size:14px;margin:0 0 14px}
+.lapp{margin:18px 0 6px;font-size:17px}
+.vis{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.vis .t{font-weight:700;white-space:nowrap}
+.vis .d{color:var(--ink)}.vis .d small{display:block;color:var(--mut);font-size:13px}
+.keyf{display:grid;gap:10px;background:var(--card);padding:16px;border-radius:12px}
+.keyf input{min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.keyf ol{margin:0;padding-inline-start:20px;font-size:14px}
+.btnp{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--g);color:#fff;font:700 15px inherit;font-family:inherit;cursor:pointer;justify-self:start}
+.linkb{background:none;border:0;color:var(--g);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:0}
 </style>
 </head>
 <body>
@@ -47,6 +59,11 @@ button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
     <button type="button" class="rf" id="rf">Actualizar</button>
   </div>
   <div id="out"><div class="msg">Cargando…</div></div>
+  <section class="last" id="last">
+    <h2>Últimas visitas</h2>
+    <p class="sub2" id="lsub">Las 5 más recientes de cada app: cuándo, desde dónde y con qué. GoatCounter no guarda quién es cada persona.</p>
+    <div id="lout"></div>
+  </section>
   <div class="notes">
     <p>«Desde el ícono» son las visitas de quienes instalaron la app en el teléfono; «En el navegador», las de quienes la abren con el enlace. Las visitas se cuentan desde el 11 de diciembre de 2026 (Mi Venecia, desde que subas la versión 7.s) e incluyen las tuyas.</p>
     <p>Para ver el detalle (países, teléfonos, días), entrá a <a href="https://ernie.goatcounter.com" target="_blank" rel="noopener">ernie.goatcounter.com</a>.</p>
@@ -85,6 +102,83 @@ async function load(){
 }
 $('per').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.p)per=b.dataset.p;load()});
 load();
+}
+</script>
+<script>
+{
+/* Últimas visitas: usa la clave de la API de GoatCounter, guardada solo en este navegador. */
+const API='https://ernie.goatcounter.com/api/v0';
+const APPS2=[['madrid','Madrid'],['cdmx','Ciudad de México'],['suiza','Vaud y Ginebra'],['koeln','Colonia y Bonn'],['venecia','Mi Venecia']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}}, put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}};
+const KEY='gcKeyErnie', ROWS='gcRowsErnie', LAST='gcLastHitErnie', WHEN='gcWhenErnie';
+let regionName=c=>c; try{const dn=new Intl.DisplayNames(['es'],{type:'region'});regionName=c=>{try{return dn.of(c)||c}catch(_){return c}}}catch(_){}
+function keyForm(msg){
+  $('lout').innerHTML=`<form class="keyf" id="kf">${msg?`<div class="msg err">${esc(msg)}</div>`:''}
+  <b>Para ver las últimas visitas hace falta una clave de GoatCounter (una sola vez en cada teléfono o computadora):</b>
+  <ol><li>Entrá a ernie.goatcounter.com.</li><li>Tocá tu nombre de usuario (arriba a la derecha) → <b>API</b>.</li><li>Creá una clave nueva: ponele un nombre (por ejemplo «city-counter») y marcá los permisos de <b>leer estadísticas</b> y <b>exportar</b>.</li><li>Copiá la clave y pegala acá abajo.</li></ol>
+  <input id="kin" type="password" autocomplete="off" placeholder="Pegá la clave acá" aria-label="Clave de la API">
+  <button class="btnp" type="submit">Guardar y ver visitas</button>
+  <small style="color:var(--mut)">La clave queda guardada solo en este navegador; no se envía a ningún otro lado.</small></form>`;
+  $('kf').addEventListener('submit',e=>{e.preventDefault();const v=$('kin').value.trim();if(!v)return;put(KEY,v);put(ROWS,null);put(LAST,null);loadLast(true)});
+}
+async function api(path,opt={}){
+  const r=await fetch(API+path,{...opt,headers:{'Authorization':'Bearer '+get(KEY),'Content-Type':'application/json'}});
+  if(r.status===401||r.status===403){const e=new Error('auth');e.auth=true;throw e}
+  if(r.status===429){const e=new Error('rate');e.rate=true;throw e}
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r;
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function parseCSV(t){const out=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);out.push(row);row=[];f=''}else if(c!=='\r')f+=c}if(f||row.length){row.push(f);out.push(row)}return out}
+async function gunzipText(res){
+  const buf=await res.arrayBuffer(); const b=new Uint8Array(buf);
+  if(b[0]===0x1f&&b[1]===0x8b&&'DecompressionStream' in window){return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+  return new TextDecoder().decode(buf);
+}
+async function fetchNew(){
+  const body=get(LAST)?JSON.stringify({start_from_hit_id:+get(LAST)+1}):'{}';
+  const ex=await (await api('/export',{method:'POST',body})).json();
+  let st=ex;
+  for(let i=0;i<40&&!st.finished_at;i++){await sleep(1500);st=await (await api('/export/'+ex.id)).json()}
+  if(!st.finished_at)throw new Error('La exportación tardó demasiado. Probá «Actualizar» en un rato.');
+  if(st.last_hit_id)put(LAST,String(st.last_hit_id));
+  if(!st.num_rows)return [];
+  const csv=parseCSV(await gunzipText(await api('/export/'+ex.id+'/download')));
+  if(!csv.length)return [];
+  const H=csv[0].map(h=>h.replace(/^\d+/,'').trim().toLowerCase());
+  const ix=n=>H.indexOf(n);
+  const P=ix('path'),D=ix('date'),B=ix('browser'),S=ix('system'),L=ix('location'),R=ix('referrer'),BOT=ix('bot'),EV=ix('event');
+  return csv.slice(1).filter(r=>r.length>2&&(BOT<0||!r[BOT]||r[BOT]==='0')&&(EV<0||r[EV]!=='true')).map(r=>({p:r[P],d:r[D],b:r[B],s:r[S],l:r[L],r:R>=0?r[R]:''}));
+}
+function show(rows){
+  const fmtD=d=>{const x=new Date(d);return isNaN(x)?d:x.toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+  const loc=l=>{if(!l)return 'Lugar desconocido';const [c,rg]=l.split('-');return regionName(c)+(rg?' ('+rg+')':'')};
+  $('lout').innerHTML=APPS2.map(([k,n])=>{
+    const v=rows.filter(r=>(r.p||'').startsWith('/'+k+'/')).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,5);
+    return `<h3 class="lapp">${esc(n)}</h3>`+(v.length?v.map(r=>`<div class="vis"><div class="t">${esc(fmtD(r.d))}</div><div class="d">${esc(loc(r.l))} · ${esc([r.s,r.b].filter(Boolean).join(', ')||'dispositivo desconocido')}<small>${r.p.endsWith('/app')?'Desde el ícono instalado':'En el navegador'}${r.r?' · llegó desde '+esc(r.r):''}</small></div></div>`).join(''):`<div class="vis"><div class="d" style="grid-column:1/-1;color:var(--mut)">Todavía no hay visitas.</div></div>`);
+  }).join('')+`<p class="sub2" style="margin-top:14px">Actualizado ${esc(fmtD(get(WHEN)||new Date().toISOString()))} · <button type="button" class="linkb" id="kchg">Cambiar o borrar la clave</button></p>`;
+  $('kchg').addEventListener('click',()=>{put(KEY,null);put(ROWS,null);put(LAST,null);keyForm()});
+}
+async function loadLast(force){
+  if(!get(KEY)){keyForm();return}
+  let rows=[];try{rows=JSON.parse(get(ROWS)||'[]')}catch(_){}
+  const fresh=Date.now()-Date.parse(get(WHEN)||0)<5*60000;
+  if(rows.length&&!force&&fresh){show(rows);return}
+  $('lout').innerHTML='<div class="msg">Pidiendo las últimas visitas a GoatCounter… (puede tardar unos segundos)</div>';
+  try{
+    const nw=await fetchNew();
+    rows=rows.concat(nw).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,400);
+    put(ROWS,JSON.stringify(rows));put(WHEN,new Date().toISOString());show(rows);
+  }catch(e){
+    if(e.auth){put(KEY,null);keyForm('GoatCounter rechazó la clave. Revisá que la copiaste completa y que tenga permisos de leer estadísticas y exportar.');return}
+    if(rows.length)show(rows);
+    $('lout').insertAdjacentHTML('afterbegin',`<div class="msg err">${e.rate?'GoatCounter pidió esperar un momento. Probá «Actualizar» en unos minutos.':'No se pudieron traer las visitas nuevas ('+esc(e.message)+'). Si dice «Failed to fetch», el navegador bloqueó la conexión: avisale a Claude.'}</div>`);
+  }
+}
+$('rf').addEventListener('click',()=>loadLast(true));
+loadLast(false);
 }
 </script>
 </body>
