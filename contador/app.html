@@ -139,7 +139,7 @@ async function gunzipText(res){
   return new TextDecoder().decode(buf);
 }
 async function fetchNew(){
-  const body=get(LAST)?JSON.stringify({start_from_hit_id:+get(LAST)+1}):JSON.stringify({start_from_hit_id:0});
+  const body=JSON.stringify({format:'csv',start_from_hit_id:get(LAST)?+get(LAST)+1:0});
   const ex=await (await api('/export',{method:'POST',body})).json();
   let st=ex;
   for(let i=0;i<40&&!st.finished_at;i++){await sleep(1500);st=await (await api('/export/'+ex.id)).json()}
@@ -179,7 +179,7 @@ async function loadLast2(force){
     put(ROWS,JSON.stringify(rows));put(WHEN,new Date().toISOString());show(rows);
   }catch(e){
     if(e.auth){put(KEY,null);keyForm('GoatCounter rechazó la clave. Revisá que la copiaste completa y que tenga permisos de leer estadísticas y exportar.');return}
-    if(rows.length)show(rows);
+    if(rows.length)show(rows);else $('lout').innerHTML='';
     $('lout').insertAdjacentHTML('afterbegin',`<div class="msg err">${e.rate?'GoatCounter pidió esperar un momento. Probá «Actualizar» en unos minutos.':'No se pudieron traer las visitas nuevas ('+esc(e.message)+'). Mandale una captura de este mensaje a Claude.'}</div>`);
   }
 }
