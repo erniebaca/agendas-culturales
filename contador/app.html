@@ -37,8 +37,8 @@ button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
 .last h2{font-size:22px;margin:0 0 4px}
 .last .sub2{color:var(--mut);font-size:14px;margin:0 0 14px}
 .lapp{margin:18px 0 6px;font-size:17px}
-.vis{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.vis .t{font-weight:700;white-space:nowrap}
+.vis{display:block;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;font-family:inherit}
+.vis .t{font-weight:700;margin-bottom:2px}
 .vis .d{color:var(--ink)}.vis .d small{display:block;color:var(--mut);font-size:13px}
 .keyf{display:grid;gap:10px;background:var(--card);padding:16px;border-radius:12px}
 .keyf input{min-height:44px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
@@ -159,11 +159,11 @@ async function fetchNew(){
   return out;
 }
 function show(rows){
-  const fmtD=d=>{const x=new Date(d);return isNaN(x)?d:x.toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+  const fmtD=d=>{const x=new Date(d);return isNaN(x)?d:x.toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false})};
   const loc=l=>{if(!l)return 'Lugar desconocido';const [c,rg]=l.split('-');return regionName(c)+(rg?' ('+rg+')':'')};
   $('lout').innerHTML=APPS2.map(([k,n])=>{
     const v=rows.filter(r=>(r.p||'').startsWith('/'+k+'/')).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,5);
-    return `<h3 class="lapp">${esc(n)}</h3>`+(v.length?v.map(r=>`<div class="vis"><div class="t">${esc(fmtD(r.d))}</div><div class="d">${esc(loc(r.l))} · ${esc([r.s,r.b].filter(Boolean).join(', ')||'dispositivo desconocido')}<small>${r.p.endsWith('/app')?'Desde el ícono instalado':'En el navegador'}${r.r?' · llegó desde '+esc(r.r):''}</small></div></div>`).join(''):`<div class="vis"><div class="d" style="grid-column:1/-1;color:var(--mut)">Todavía no hay visitas.</div></div>`);
+    return `<h3 class="lapp">${esc(n)}</h3>`+(v.length?v.map(r=>`<div class="vis"><div class="t">${esc(fmtD(r.d))}</div><div class="d">${esc(loc(r.l))} · ${esc([r.s,r.b].filter(Boolean).join(', ')||'dispositivo desconocido')}<small>${r.p.endsWith('/app')?'Desde el ícono instalado':'En el navegador'}${r.r?' · llegó desde '+esc(r.r):''}</small></div></div>`).join(''):`<div class="vis"><div class="d" style="color:var(--mut)">Todavía no hay visitas.</div></div>`);
   }).join('')+`<p class="sub2" style="margin-top:14px">Actualizado ${esc(fmtD(get(WHEN)||new Date().toISOString()))}${diag?' · '+esc(diag):''} · <button type="button" class="linkb" id="kchg">Cambiar o borrar la clave</button></p>`;
   $('kchg').addEventListener('click',()=>{put(KEY,null);put(ROWS,null);put(LAST,null);keyForm()});
 }
