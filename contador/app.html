@@ -145,9 +145,12 @@ async function fetchNew(){
   for(let i=0;i<40&&!st.finished_at;i++){await sleep(1500);st=await (await api('/export/'+ex.id)).json()}
   if(!st.finished_at)throw new Error('La exportación tardó demasiado. Probá «Actualizar» en un rato.');
   const csv=parseCSV(await gunzipText(await api('/export/'+ex.id+'/download')));
-  diag='Última exportación: '+Math.max(0,csv.length-1)+' filas'+(csv.length?' · columnas: '+csv[0].slice(0,4).join(', '):'');
+  diag='Última exportación: '+Math.max(0,csv.length-1)+' filas'+(csv.length?'':' (¿está activada «Individual pageviews» en GoatCounter?)')+(csv.length?' · columnas: '+csv[0].slice(0,4).join(', '):'');
   if(!csv.length)return [];
-  const H=csv[0].map(h=>h.replace(/^\d+/,'').trim().toLowerCase());
+  /* El encabezado empieza con el número de versión del formato («2,Path,…»). */
+  let H=csv[0].map(h=>h.trim().toLowerCase());
+  if(/^\d+$/.test(H[0])&&csv.length>1&&H.length===csv[1].length+1)H=H.slice(1);
+  H=H.map(h=>h.replace(/^\d+,?/,''));
   const ix=n=>H.indexOf(n);
   const P=ix('path'),D=ix('date'),B=ix('browser'),S=ix('system'),L=ix('location'),R=ix('referrer'),BOT=ix('bot'),EV=ix('event');
   if(st.last_hit_id)put(LAST,String(st.last_hit_id));
