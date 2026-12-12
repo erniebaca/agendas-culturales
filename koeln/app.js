@@ -314,3 +314,13 @@ fetch('https://api.open-meteo.com/v1/forecast?latitude='+q.map(c=>c.lat).join(',
  update();
  }catch(err){}
 })();
+
+/* Contador de visitas GoatCounter (ernie.goatcounter.com): sin cookies ni datos personales.
+   Registra /koeln/app si se abre desde el ícono instalado y /koeln/web si se abre en el navegador. */
+(function(){try{
+ if(window.__gcDone)return;window.__gcDone=true;
+ var inst=false;try{inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(_){}
+ window.goatcounter={path:function(){return '/koeln/'+(inst?'app':'web')}};
+ var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
+ s.setAttribute('data-goatcounter','https://ernie.goatcounter.com/count');document.body.appendChild(s);
+}catch(_){}})();
