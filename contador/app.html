@@ -128,7 +128,7 @@ async function api(path,opt={}){
   const r=await fetch(API+path,{...opt,headers:{'Authorization':'Bearer '+get(KEY),'Content-Type':'application/json'}});
   if(r.status===401||r.status===403){const e=new Error('auth');e.auth=true;throw e}
   if(r.status===429){const e=new Error('rate');e.rate=true;throw e}
-  if(!r.ok)throw new Error('HTTP '+r.status);
+  if(!r.ok){let t='';try{t=(await r.text()).replace(/\s+/g,' ').slice(0,300)}catch(_){}throw new Error('HTTP '+r.status+' en '+path.split('?')[0]+(t?': '+t:''))}
   return r;
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -139,7 +139,7 @@ async function gunzipText(res){
   return new TextDecoder().decode(buf);
 }
 async function fetchNew(){
-  const body=get(LAST)?JSON.stringify({start_from_hit_id:+get(LAST)+1}):'{}';
+  const body=get(LAST)?JSON.stringify({start_from_hit_id:+get(LAST)+1}):JSON.stringify({start_from_hit_id:0});
   const ex=await (await api('/export',{method:'POST',body})).json();
   let st=ex;
   for(let i=0;i<40&&!st.finished_at;i++){await sleep(1500);st=await (await api('/export/'+ex.id)).json()}
@@ -162,8 +162,13 @@ function show(rows){
   }).join('')+`<p class="sub2" style="margin-top:14px">Actualizado ${esc(fmtD(get(WHEN)||new Date().toISOString()))} · <button type="button" class="linkb" id="kchg">Cambiar o borrar la clave</button></p>`;
   $('kchg').addEventListener('click',()=>{put(KEY,null);put(ROWS,null);put(LAST,null);keyForm()});
 }
+let busy=false;
 async function loadLast(force){
   if(!get(KEY)){keyForm();return}
+  if(busy)return; busy=true;
+  try{await loadLast2(force)}finally{busy=false}
+}
+async function loadLast2(force){
   let rows=[];try{rows=JSON.parse(get(ROWS)||'[]')}catch(_){}
   const fresh=Date.now()-Date.parse(get(WHEN)||0)<5*60000;
   if(rows.length&&!force&&fresh){show(rows);return}
@@ -175,7 +180,7 @@ async function loadLast(force){
   }catch(e){
     if(e.auth){put(KEY,null);keyForm('GoatCounter rechazó la clave. Revisá que la copiaste completa y que tenga permisos de leer estadísticas y exportar.');return}
     if(rows.length)show(rows);
-    $('lout').insertAdjacentHTML('afterbegin',`<div class="msg err">${e.rate?'GoatCounter pidió esperar un momento. Probá «Actualizar» en unos minutos.':'No se pudieron traer las visitas nuevas ('+esc(e.message)+'). Si dice «Failed to fetch», el navegador bloqueó la conexión: avisale a Claude.'}</div>`);
+    $('lout').insertAdjacentHTML('afterbegin',`<div class="msg err">${e.rate?'GoatCounter pidió esperar un momento. Probá «Actualizar» en unos minutos.':'No se pudieron traer las visitas nuevas ('+esc(e.message)+'). Mandale una captura de este mensaje a Claude.'}</div>`);
   }
 }
 $('rf').addEventListener('click',()=>loadLast(true));
