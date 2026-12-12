@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visitas de las apps</title>
+<style>
+/* VOICE: plain, quick-to-read report
+   IDEA: a small scoreboard of the four city agendas
+   PICTURE: the table itself, with a bar showing each app's share
+   COLOUR and TYPE: white ground, ink, one green accent; system font
+   LAYOUT: title, period buttons, table, notes */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121614);--ink:light-dark(#18201c,#eef3f0);--mut:light-dark(#5c6a63,#9fb0a7);--line:light-dark(#e3e9e5,#28322d);--g:#0b6b45;--card:light-dark(#f4f8f5,#1a221e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:clamp(26px,5vw,34px);line-height:1.1;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 18px;font-size:15px}
+.per{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.per button{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer}
+.per button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.per .rf{margin-inline-start:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.tot{font-weight:800}
+tr.sum td{font-weight:800;border-top:2px solid var(--ink)}
+.bar{height:6px;border-radius:3px;background:var(--g);margin-top:6px;opacity:.85}
+.app b{display:block}
+.msg{margin:16px 0;padding:14px 16px;border-radius:12px;background:var(--card);font-size:15px}
+.msg.err{border-left:4px solid #c8102e}
+.notes{color:var(--mut);font-size:14px;margin-top:20px}
+.notes a{color:var(--g)}
+button:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Visitas de las apps</h1>
+  <p class="sub" id="sub">Datos de ernie.goatcounter.com</p>
+  <div class="per" id="per" role="group" aria-label="Período">
+    <button type="button" data-p="today">Hoy</button>
+    <button type="button" data-p="week">Últimos 7 días</button>
+    <button type="button" data-p="month">Últimos 30 días</button>
+    <button type="button" data-p="all" aria-pressed="true">Desde el principio</button>
+    <button type="button" class="rf" id="rf">Actualizar</button>
+  </div>
+  <div id="out"><div class="msg">Cargando…</div></div>
+  <div class="notes">
+    <p>«Desde el ícono» son las visitas de quienes instalaron la app en el teléfono; «En el navegador», las de quienes la abren con el enlace. Las visitas se cuentan desde el 11 de diciembre de 2026 (Mi Venecia, desde que subas la versión 7.s) e incluyen las tuyas.</p>
+    <p>Para ver el detalle (países, teléfonos, días), entrá a <a href="https://ernie.goatcounter.com" target="_blank" rel="noopener">ernie.goatcounter.com</a>.</p>
+  </div>
+</div>
+<script>
+{
+const BASE='https://ernie.goatcounter.com/counter/';
+const APPS=[['madrid','Madrid','madrid10.netlify.app'],['cdmx','Ciudad de México','cdmx10.netlify.app'],['suiza','Vaud y Ginebra','geneva10.netlify.app'],['koeln','Colonia y Bonn','koln10.netlify.app'],['venecia','Mi Venecia','mi-venecia.netlify.app']];
+const $=id=>document.getElementById(id);
+let per='all';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function qs(){if(per==='all')return '';if(per==='today')return '?start='+today();return '?start='+per}
+async function count(path){
+  const r=await fetch(BASE+encodeURIComponent(path)+'.json'+qs(),{cache:'no-store'});
+  if(r.status===404)return 0;
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  return parseInt(String(j.count||'0').replace(/[^\d]/g,''),10)||0;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){
+  document.querySelectorAll('#per [data-p]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===per)));
+  $('out').innerHTML='<div class="msg">Cargando…</div>';
+  try{
+    const rows=await Promise.all(APPS.map(async([k,n,u])=>{const [a,w]=await Promise.all([count('/'+k+'/app'),count('/'+k+'/web')]);return {k,n,u,a,w,t:a+w}}));
+    const max=Math.max(1,...rows.map(r=>r.t));
+    const sa=rows.reduce((s,r)=>s+r.a,0), sw=rows.reduce((s,r)=>s+r.w,0);
+    $('out').innerHTML=`<table><thead><tr><th>App</th><th>Desde el ícono</th><th>En el navegador</th><th>Total</th></tr></thead><tbody>${
+      rows.map(r=>`<tr><td class="app"><b>${esc(r.n)}</b><div class="bar" style="width:${Math.round(r.t/max*100)}%"></div></td><td>${r.a}</td><td>${r.w}</td><td class="tot">${r.t}</td></tr>`).join('')
+    }<tr class="sum"><td>Todas</td><td>${sa}</td><td>${sw}</td><td>${sa+sw}</td></tr></tbody></table>`;
+    $('sub').textContent='Datos de ernie.goatcounter.com · actualizado '+new Date().toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  }catch(e){
+    $('out').innerHTML=`<div class="msg err"><b>No se pudieron leer las visitas.</b><br>Revisá que en GoatCounter esté activada la opción <b>«Allow adding visitor counts on your website»</b> (Settings → Settings, sección Tracking) y que tengas conexión. Después tocá «Actualizar».</div>`;
+  }
+}
+$('per').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.p)per=b.dataset.p;load()});
+load();
+}
+</script>
+</body>
+</html>

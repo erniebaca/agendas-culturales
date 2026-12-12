@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visitas de las apps</title>
+<style>body{font:16px system-ui,sans-serif;color:#5c6a63;text-align:center;padding:40px 16px}</style>
+</head>
+<body>
+<p id="boot">Cargando… · Loading…</p>
+<script>
+/* Cascarón de Netlify (city-counter): carga siempre la última versión de la página desde GitHub
+   (contador/app.html), así los cambios no requieren volver a publicar en Netlify. */
+(function(){
+ var R='https://raw.githubusercontent.com/erniebaca/agendas-culturales/main/contador/app.html',
+     J='https://cdn.jsdelivr.net/gh/erniebaca/agendas-culturales@main/contador/app.html';
+ function get(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){if(t.indexOf('<html')<0)throw 0;return t})}
+ get(R+'?t='+Date.now()).catch(function(){return get(J)}).then(function(html){
+  document.open();document.write(html);document.close();
+ }).catch(function(){
+  document.getElementById('boot').textContent='No se pudo cargar la página. Revisá tu conexión.';
+ });
+})();
+</script>
+</body>
+</html>
