@@ -113,7 +113,7 @@ const APPS2=[['madrid','Madrid'],['cdmx','Ciudad de México'],['suiza','Vaud y G
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}}, put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}};
-const KEY='gcKeyErnie', ROWS='gcRowsErnie', LAST='gcLastHitErnie', WHEN='gcWhenErnie';
+const KEY='gcKeyErnie', ROWS='gcRowsErnie2', LAST='gcLastHitErnie2', WHEN='gcWhenErnie2';
 let regionName=c=>c; try{const dn=new Intl.DisplayNames(['es'],{type:'region'});regionName=c=>{try{return dn.of(c)||c}catch(_){return c}}}catch(_){}
 function keyForm(msg){
   $('lout').innerHTML=`<form class="keyf" id="kf">${msg?`<div class="msg err">${esc(msg)}</div>`:''}
@@ -144,14 +144,16 @@ async function fetchNew(){
   let st=ex;
   for(let i=0;i<40&&!st.finished_at;i++){await sleep(1500);st=await (await api('/export/'+ex.id)).json()}
   if(!st.finished_at)throw new Error('La exportación tardó demasiado. Probá «Actualizar» en un rato.');
-  if(st.last_hit_id)put(LAST,String(st.last_hit_id));
-  if(!st.num_rows)return [];
   const csv=parseCSV(await gunzipText(await api('/export/'+ex.id+'/download')));
+  diag='Última exportación: '+Math.max(0,csv.length-1)+' filas'+(csv.length?' · columnas: '+csv[0].slice(0,4).join(', '):'');
   if(!csv.length)return [];
   const H=csv[0].map(h=>h.replace(/^\d+/,'').trim().toLowerCase());
   const ix=n=>H.indexOf(n);
   const P=ix('path'),D=ix('date'),B=ix('browser'),S=ix('system'),L=ix('location'),R=ix('referrer'),BOT=ix('bot'),EV=ix('event');
-  return csv.slice(1).filter(r=>r.length>2&&(BOT<0||!r[BOT]||r[BOT]==='0')&&(EV<0||r[EV]!=='true')).map(r=>({p:r[P],d:r[D],b:r[B],s:r[S],l:r[L],r:R>=0?r[R]:''}));
+  if(st.last_hit_id)put(LAST,String(st.last_hit_id));
+  const out=csv.slice(1).filter(r=>r.length>2&&(BOT<0||!r[BOT]||r[BOT]==='0')&&(EV<0||r[EV]!=='true')).map(r=>({p:r[P],d:r[D],b:r[B],s:r[S],l:r[L],r:R>=0?r[R]:''}));
+  if(out.length)diag+=' · primera ruta: '+out[0].p;
+  return out;
 }
 function show(rows){
   const fmtD=d=>{const x=new Date(d);return isNaN(x)?d:x.toLocaleString('es-AR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
@@ -159,10 +161,10 @@ function show(rows){
   $('lout').innerHTML=APPS2.map(([k,n])=>{
     const v=rows.filter(r=>(r.p||'').startsWith('/'+k+'/')).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,5);
     return `<h3 class="lapp">${esc(n)}</h3>`+(v.length?v.map(r=>`<div class="vis"><div class="t">${esc(fmtD(r.d))}</div><div class="d">${esc(loc(r.l))} · ${esc([r.s,r.b].filter(Boolean).join(', ')||'dispositivo desconocido')}<small>${r.p.endsWith('/app')?'Desde el ícono instalado':'En el navegador'}${r.r?' · llegó desde '+esc(r.r):''}</small></div></div>`).join(''):`<div class="vis"><div class="d" style="grid-column:1/-1;color:var(--mut)">Todavía no hay visitas.</div></div>`);
-  }).join('')+`<p class="sub2" style="margin-top:14px">Actualizado ${esc(fmtD(get(WHEN)||new Date().toISOString()))} · <button type="button" class="linkb" id="kchg">Cambiar o borrar la clave</button></p>`;
+  }).join('')+`<p class="sub2" style="margin-top:14px">Actualizado ${esc(fmtD(get(WHEN)||new Date().toISOString()))}${diag?' · '+esc(diag):''} · <button type="button" class="linkb" id="kchg">Cambiar o borrar la clave</button></p>`;
   $('kchg').addEventListener('click',()=>{put(KEY,null);put(ROWS,null);put(LAST,null);keyForm()});
 }
-let busy=false;
+let busy=false, diag='';
 async function loadLast(force){
   if(!get(KEY)){keyForm();return}
   if(busy)return; busy=true;
