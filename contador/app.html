@@ -136,7 +136,9 @@ const APPS2=[['madrid','Madrid'],['cdmx','Ciudad de México'],['suiza','Vaud y G
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=k=>{try{return localStorage.getItem(k)}catch(_){return null}}, put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}};
-const KEY='gcKeyErnie', ROWS='gcRowsErnie2', LAST='gcLastHitErnie2', WHEN='gcWhenErnie2';
+const KEY='gcKeyErnie', ROWS='gcRowsErnie2', LAST='gcLastHitErnie2', WHEN='gcWhenErnie2', TRY='gcTryErnie2';
+/* GoatCounter deja pedir una exportación por hora; cada pedido (aunque falle) cuenta. */
+const HOUR=61*60000;
 let regionName=c=>c; try{const dn=new Intl.DisplayNames(['es'],{type:'region'});regionName=c=>{try{return dn.of(c)||c}catch(_){return c}}}catch(_){}
 function keyForm(msg){
   $('lout').innerHTML=`<form class="keyf" id="kf">${msg?`<div class="msg err">${esc(msg)}</div>`:''}
@@ -162,7 +164,7 @@ async function gunzipText(res){
   return new TextDecoder().decode(buf);
 }
 async function fetchNew(){
-  const body=JSON.stringify({format:'csv',start_from_hit_id:get(LAST)?+get(LAST)+1:0});
+  const body=JSON.stringify({format:'csv',start_from_hit_id:get(LAST)?+get(LAST):0});
   const ex=await (await api('/export',{method:'POST',body})).json();
   let st=ex;
   for(let i=0;i<40&&!st.finished_at;i++){await sleep(1500);st=await (await api('/export/'+ex.id)).json()}
@@ -198,17 +200,23 @@ async function loadLast(force){
 }
 async function loadLast2(force){
   let rows=[];try{rows=JSON.parse(get(ROWS)||'[]')}catch(_){}
-  const fresh=Date.now()-Date.parse(get(WHEN)||0)<5*60000;
-  if(rows.length&&!force&&fresh){show(rows);return}
+  const since=Date.now()-(Date.parse(get(TRY)||0)||0);
+  if(since<HOUR){
+    show(rows);
+    if(force){const nx=new Date(Date.parse(get(TRY))+HOUR).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false});
+      $('lout').insertAdjacentHTML('afterbegin',`<div class="msg">GoatCounter deja pedir visitas nuevas una vez por hora. Las próximas se pueden pedir a las ${nx}.</div>`)}
+    return}
+  put(TRY,new Date().toISOString());
   $('lout').innerHTML='<div class="msg">Pidiendo las últimas visitas a GoatCounter… (puede tardar unos segundos)</div>';
   try{
     const nw=await fetchNew();
-    rows=rows.concat(nw).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,400);
+    const seen=new Set();rows=rows.concat(nw).filter(r=>{const k=[r.p,r.d,r.s,r.b,r.l].join('|');if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,400);
     put(ROWS,JSON.stringify(rows));put(WHEN,new Date().toISOString());show(rows);
   }catch(e){
     if(e.auth){put(KEY,null);keyForm('GoatCounter rechazó la clave. Revisá que la copiaste completa y que tenga permisos de leer estadísticas y exportar.');return}
-    if(rows.length)show(rows);else $('lout').innerHTML='';
-    $('lout').insertAdjacentHTML('afterbegin',`<div class="msg err">${e.rate?'GoatCounter pidió esperar un momento. Probá «Actualizar» en unos minutos.':'No se pudieron traer las visitas nuevas ('+esc(e.message)+'). Mandale una captura de este mensaje a Claude.'}</div>`);
+    if(/HTTP 404 en \/export(:|$)/.test(e.message)){put(LAST,null)}
+    show(rows);
+    $('lout').insertAdjacentHTML('afterbegin',/HTTP 404 en \/export(:|$)/.test(e.message)?`<div class="msg">GoatCounter no entregó visitas nuevas esta vez; se vuelven a pedir en una hora. Mientras tanto ves las que ya estaban guardadas.</div>`:`<div class="msg err">${e.rate?'GoatCounter pidió esperar un momento. Probá «Actualizar» en unos minutos.':'No se pudieron traer las visitas nuevas ('+esc(e.message)+'). Mandale una captura de este mensaje a Claude.'}</div>`);
   }
 }
 $('rf').addEventListener('click',()=>loadLast(true));
